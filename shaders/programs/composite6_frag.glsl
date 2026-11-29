@@ -50,6 +50,6 @@ void main() {
 
 #else
 void main() {
-    discard;s
+    discard;
 }
 #endif

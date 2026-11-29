@@ -2,6 +2,12 @@
 
 #include "/settings.glsl"
 #include "/programs/include/SunColorCalc.glsl"
+
+#ifdef CLOUDS_SHADOW
+uniform sampler2D colortex8;
+uniform float frameTimeCounter;
+#include "/programs/include/cloud.glsl"
+#endif
 mat3 generateSimpleTBN(vec3 normal) {
     // Create an arbitrary tangent vector
     vec3 tangent;
@@ -200,8 +206,14 @@ void main() {
      vec3 brdfv = brdf(shadowLightDirection, viewDirection, roughness, normalWorldSpace, outputColorData.rgb, metallic, reflectance);
    vec3 ambientLightDirection = vec3(0.0, 1.0, 0.0);
     vec3 ambientLight = (blockLight/2*(AMBIENT_INTENSITY)*blockcolor + 0.2*skyLight*SKYLIGHT_INTENSITY)*clamp(dot(ambientLightDirection, normalWorldSpace), 0.6, 1.0);
-
-    vec3 outputColor = outputColorData.rgb*(ambientLight+0.01) + SHADOW_INTENSITY*skylightval*sunColor*brdfv;
+    float shadowMultiplier = 1.0;
+    
+    #ifdef CLOUDS_SHADOW
+    vec3 lightDirectionWorld = shadowLightDirection;
+    floatvec3 cloud = traceClouds(worldPos, lightDirectionWorld, 2000.*CLOUDS_DISTANCE, frameTimeCounter, 0.3/(0.05*CLOUDS_WIDTH), CLOUDS_HEIGHT, CLOUDS_WIDTH, CLOUDS_SCALE, colortex8, 2000.*CLOUDS_DISTANCE);
+    shadowMultiplier = shadowMultiplier*(1.0 - cloud.scalar*CLOUDS_SHADOW_STRENGTH);
+    #endif
+    vec3 outputColor = outputColorData.rgb*(ambientLight+0.01) + SHADOW_INTENSITY*skylightval*sunColor*brdfv*shadowMultiplier;
     float transparency = outputColorData.a;
     if(outputColorData.a < 0.1) {
         discard;

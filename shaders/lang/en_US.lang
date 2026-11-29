@@ -135,6 +135,12 @@ option.CLOUDS_SPEED = Cloud Speed
 option.CLOUDS_SPEED.comment = Cloud Speed Multiplier
 option.CLOUDS_DISTANCE = Cloud Render Distance
 option.CLOUDS_DISTANCE.comment = Maximum Cloud Render Distance 
+option.CLOUDS_LIGHT = Cloud Light Trace
+option.CLOUDS_LIGHT.comment = Enables a secondary cloud trace to add cloud self shadowing. Enable for slightly more realistic cloud lighting (medium perf impact)
+option.CLOUDS_SHADOW=Cloud Shadows
+CLOUDS_SHADOW_STRENGTH=Cloud Shadow Strength
+
+
 
 option.SATURATION = Saturation
 option.SATURATION.comment = The strength of colors.  Higher values make colors pop more

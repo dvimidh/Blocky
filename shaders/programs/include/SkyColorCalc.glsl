@@ -15,7 +15,7 @@ float sunAmount = max(0.0, dot(normalize(pos), normalize(sunPosition)));
 	vec3 SkyMult;
 	vec3 riseColorMore = vec3(RISCOLR, RISCOLG, RISCOLB);
 	vec3 SunRiseColor = myFogColor;
-	vec3 SkyBoost = vec3(0.0, 0.0, 0.0);
+	vec3 SkyBoost = vec3((0.0));
 	if (sunAngle > 0.00 && sunAngle < 0.025) {
 		SunRiseColor = riseColorMore;
 		SkyMult = RiseMult;
@@ -53,15 +53,16 @@ float sunAmount = max(0.0, dot(normalize(pos), normalize(sunPosition)));
 
 
 
-	vec3 MyskyColor = mix(increaseSaturation(skyColor*SkyMult + SkyBoost*SkyMult, SKY_SATURATION), vec3(0.4, 0.45, 0.6), rainStrength);
+	vec3 MyskyColor = mix(increaseSaturation(skyColor*SkyMult + SkyBoost*SkyMult, SKY_SATURATION), vec3(0.4, 0.45, 0.6)*(0.4 + (skyColor.r + skyColor.b + skyColor.g)/9.0), rainStrength);
 	float myFar = far;
 	#ifdef CHUNK_FADE
 	#ifdef DISTANT_HORIZONS
 	myFar = 100000000.0;
 	#endif
 	#endif
+	vec3 HaloBaseCol = mix(vec3(1.4, 0.85, 0.0), vec3(1.0), rainStrength);
 	vec3 baseSkyColor = mix(MyskyColor, myFogColor ,clamp(pow(1. - (upDot*2.) + 0.5 * upDot * upDot, 1.0) + 100.0/(myFar + 500.0) + 0.06*mix(FOG_INTENSITY, RAIN_FOG_INTENSITY, rainStrength) + 0.3, 0.0, 1.0) + rainStrength*0.3);
-	baseSkyColor = mix(baseSkyColor, vec3(1.4, 0.85, -0.1), clamp(pow(max(sunAmount, 0.0), 100.0)*HALO_STRENGTH* HaloMult, 0.0, 0.4*(1-rainStrength))*max(pow(upDot, 0.4), 0.0));//sun halo
+	baseSkyColor = mix(baseSkyColor, HaloBaseCol, clamp(pow(max(sunAmount, 0.0), 100.0)*HALO_STRENGTH* HaloMult, 0.0, 0.4)*max(pow(upDot, 0.4), 0.0));//sun halo
 	
 	return baseSkyColor;
 }	

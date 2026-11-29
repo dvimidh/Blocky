@@ -174,9 +174,11 @@ bool cloud = true;
 #else 
 bool cloud = false;
 #endif
-
-
-
+#ifdef CLOUDS_LIGHT
+bool cloudLightTrace = true;
+#else
+bool cloudLightTrace = false;
+#endif
 
 
 void main() {
@@ -388,13 +390,15 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 		if (!hasSceneDepth) {
 			cloudMaxDist = max(cloudMaxDist, far + 1000000.0);
 		}
+		cloudMaxDist = min(cloudMaxDist, 2*CLOUDS_DISTANCE);
 		vec3 cloudRayDirection = normalize(cloudRayEndWorld - cameraPosition);
 		floatvec3 dirtrace = traceClouds(cameraPosition, cloudRayDirection, cloudMaxDist, frameTimeCounter , 0.3/(0.05*thick), center, thick, scale, colortex8, cloudMaxDist);
 		floatvec3 ligtrace;
-		if (dirtrace.scalar > 1E-13) {
+		float bottomboost = (-dirtrace.vector3.y + center + thick/2.0)/thick;
+		if (dirtrace.scalar > 1E-13 && cloudLightTrace) {
 			ligtrace = traceClouds(dirtrace.vector3, lightDirectionWorld, 10000000000.0, frameTimeCounter , 0.025/(0.05*thick), center, thick, scale, colortex8, 10000000000.0);
 		} else {
-			ligtrace = floatvec3(0.0, vec3(0.0));
+			ligtrace = floatvec3(float(bottomboost*0.4), vec3(0.0));
 		}
 		float fadeEnd = CLOUDS_DISTANCE;   // fully faded by this distance
 		float fadeStart = 0.3 * fadeEnd;
@@ -409,9 +413,9 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 		float sunDot = pow(max(dot(viewDir, lightDirectionWorld), 0.0), 2.0);
 		vec3 edgeBoost = edge * sunDot * 1.2 * sunColor;
 		cloudShadow = smoothstep(0.01, 0.9, max(cloudShadow/(1.0+.2*pow(sunDot, 8.0)) - (edgeBoost.r + edgeBoost.g + edgeBoost.b)/2.0, 0.0));
-
+		
 		vec3 cloudColor = mix(vec3(increaseSaturation(sunColor, 1.2)*0.7 + pow(sunDot, 4.0)*increaseSaturation(sunColor, 1.2)*0.7 + 0.025) + vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), cloudShadow);
-		color = mix(color, cloudColor*(1.0 - 0.4*rainStrength), clamp(cloudOpacity, 0.0, 1.0));
+		color = mix(color, (cloudColor + 0.05 - bottomboost*0.05)*(1.0 - 0.5*rainStrength), clamp(cloudOpacity, 0.0, 1.0));
 	}
 	
 

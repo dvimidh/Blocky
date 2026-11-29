@@ -5,6 +5,12 @@
 uniform mat4 gbufferModelView;
 
 #include "/programs/include/distort.glsl"
+
+#ifdef CLOUDS_SHADOW
+uniform sampler2D colortex8;
+uniform float frameTimeCounter;
+#include "/programs/include/cloud.glsl"
+#endif
 //functions
 mat3 tbnNormalTangent(vec3 normal, vec3 tangent) {
     //for DirectX normal mapping you want to switch the order of these
@@ -111,7 +117,7 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
     vec3 worldGeoNormal = normalize((gbufferModelViewInverse * vec4(geoNormal, 0.0)).xyz);
     vec3 worldTangent = normalize((gbufferModelViewInverse * vec4(tangent.xyz, 0.0)).xyz);
     
-
+    float SSSSS = 0.0;
     if (abs(EntityID-10006.) < 0.5) {
         vec3 worldPos = (gbufferModelViewInverse * vec4(viewSpacePosition.xyz, 1.)).xyz + cameraPosition;
         worldPos = wave(worldPos, worldTime);
@@ -130,6 +136,7 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
         
         worldGeoNormal = normalize(cross(bitangent, nonbitangent));
         worldTangent = nonbitangent;
+        float SSSSS = 0.5;
     }
     vec4 normalData = texture2D(normals, texCoord)*2.0 - 1.0;
     vec3 normalNormalSpace = vec3(normalData.xy, sqrt(1.0-dot(normalData.xy, normalData.xy)));
@@ -183,7 +190,7 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
     vec3 fragShadowScreenSpace = distortedShadowNdcSpace*0.5 + 0.5; 
     
     
-    vec3 shadowLightDirection = normalize((gbufferModelViewInverse * vec4(shadowLightPosition, 1.0)).xyz);
+    vec3 shadowLightDirection = normalize((gbufferModelViewInverse * vec4(shadowLightPosition, 0.0)).xyz);
     vec3 reflectionDirection = reflect(-shadowLightDirection, normalWorldSpace);
     vec3 viewDirection = normalize(cameraPosition - fragWorldSpace);
     vec3 shadowMultiplier = vec3(1.0);
@@ -196,31 +203,42 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
 
     #endif
    
-#ifdef SHADOW
-if(shadowDistance > 0.0) {
-    if(isInShadow == 0.0) {
-        if(isInNonColoredShadow == 0.0) {
-            #ifndef SHADOW_FILTERING
-            shadowMultiplier = vec3(0.0);
-            #endif
-            #ifdef SHADOW_FILTERING
-            shadowMultiplier = vec3(shadow2D(shadowtex0HW, vec3(fragShadowScreenSpace.xy, fragShadowScreenSpace.z)));
-            #endif
-        } else {
-            shadowMultiplier = shadowColor.rgb * (1.-shadowColor.a);
-        }
+    #ifdef SHADOW
+    if(shadowDistance > 0.0) {
+        if(isInShadow == 0.0) {
+            if(isInNonColoredShadow == 0.0) {
+                #ifndef SHADOW_FILTERING
+                shadowMultiplier = vec3(0.0);
+                #endif
+                #ifdef SHADOW_FILTERING
+                shadowMultiplier = vec3(shadow2D(shadowtex0HW, vec3(fragShadowScreenSpace.xy, fragShadowScreenSpace.z)));
+                #endif
+            } else {
+                shadowMultiplier = shadowColor.rgb * (1.-shadowColor.a);
+            }
 
+        }
+    } else {
+        shadowMultiplier = vec3(pow(texture(lightmap, vec2(lightMapCoords.y, 1/32.0)).rgb, vec3(5.2)));
     }
-} else {
+    #endif
+    #ifndef SHADOW
     shadowMultiplier = vec3(pow(texture(lightmap, vec2(lightMapCoords.y, 1/32.0)).rgb, vec3(5.2)));
-}
-#endif
-#ifndef SHADOW
-shadowMultiplier = vec3(pow(texture(lightmap, vec2(lightMapCoords.y, 1/32.0)).rgb, vec3(5.2)));
-#endif
+    #endif
+
+
     if(abs(EntityID - 10008.) < 0.5 && abs(fragShadowScreenSpace.z - texture(shadowtex1, fragShadowScreenSpace.xy).r) < 0.003) {
         shadowMultiplier = vec3(1.0, 1.0, 1.0);
     }
+
+
+    #ifdef CLOUDS_SHADOW
+    vec3 lightDirectionWorld = shadowLightDirection;
+    floatvec3 cloud = traceClouds(fragWorldSpace, lightDirectionWorld, 2000.*CLOUDS_DISTANCE, frameTimeCounter, 0.3/(0.05*CLOUDS_WIDTH), CLOUDS_HEIGHT, CLOUDS_WIDTH, CLOUDS_SCALE, colortex8, 2000.*CLOUDS_DISTANCE);
+    shadowMultiplier = shadowMultiplier*(1.0 - cloud.scalar*CLOUDS_SHADOW_STRENGTH);
+    #endif
+
+
     //block and sky lighting
     vec3 blockLight = pow(texture(lightmap, vec2(lightMapCoords.x, 1./32.0)).rgb, vec3(4.2/BLOCKLIGHTSPREAD));
     vec3 skyLight = vec3(clamp(lightMapCoords.y-0.06666666666, 0.0, 1.0));
