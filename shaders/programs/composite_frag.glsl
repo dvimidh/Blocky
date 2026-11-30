@@ -404,7 +404,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 		float fadeStart = 0.3 * fadeEnd;
 		float cloudDistance = length(dirtrace.vector3 - cameraPosition);
 		float distanceFade = 1.0 - smoothstep(fadeStart, fadeEnd, cloudDistance);
-		float cloudOpacity = dirtrace.scalar * distanceFade;
+		float cloudOpacity = dirtrace.scalar;
 		float edge = 4.0 * cloudOpacity*(1.0 - cloudOpacity);
 		float mid = 0.2*cloudOpacity/(cloudOpacity*0.3 + 1.);
 		float cloudShadow = clamp(pow(ligtrace.scalar +  mid/2.0, 0.5), 0.0, 1.0);
@@ -415,7 +415,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 		cloudShadow = smoothstep(0.01, 0.9, max(cloudShadow/(1.0+.2*pow(sunDot, 8.0)) - (edgeBoost.r + edgeBoost.g + edgeBoost.b)/2.0, 0.0));
 		
 		vec3 cloudColor = mix(vec3(increaseSaturation(sunColor, 1.2)*0.7 + pow(sunDot, 4.0)*increaseSaturation(sunColor, 1.2)*0.7 + 0.025) + vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), cloudShadow);
-		color = mix(color, (cloudColor + 0.05 - bottomboost*0.05)*(1.0 - 0.5*rainStrength), clamp(cloudOpacity, 0.0, 1.0));
+		color = mix(color, (cloudColor + 0.05 - bottomboost*0.05)*(1.0 - 0.5*rainStrength), clamp(cloudOpacity*distanceFade, 0.0, 1.0));
 	}
 	
 

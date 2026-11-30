@@ -38,11 +38,11 @@ float sunAmount = max(0.0, dot(normalize(pos), normalize(sunPosition)));
 	if (sunAngle > 0.50 && sunAngle < 0.55) {
 		SunRiseColor = mix(riseColorMore, myFogColor, 1./0.05 * (sunAngle-0.5));
 		SkyMult = mix(RiseMult, nightMult, 1./0.05 * (sunAngle-0.5));
-		SkyBoost = mix(vec3(0.0), vec3(0.1), 1./0.05 * (sunAngle-0.5));
+		SkyBoost = mix(vec3(0.0), vec3(0.2), 1./0.05 * (sunAngle-0.5));
 	}
 	if (sunAngle > 0.55 && sunAngle < 0.95) {
 		SkyMult = nightMult;
-		SkyBoost = vec3(0.1);
+		SkyBoost = vec3(0.2);
 	}
 	if ((sunAngle > 0.95 && sunAngle < 1.0) ) {
 		SunRiseColor = mix(myFogColor, riseColorMore, 1./0.05 * (sunAngle-0.95));

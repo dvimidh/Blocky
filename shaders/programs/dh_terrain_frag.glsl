@@ -208,9 +208,11 @@ void main() {
     float shadowMultiplier = 1.0;
     
     #ifdef CLOUDS_SHADOW
-    vec3 lightDirectionWorld = shadowLightDirection;
-    floatvec3 cloud = traceClouds(worldPos, lightDirectionWorld, 2000.*CLOUDS_DISTANCE, frameTimeCounter, 0.3/(0.05*CLOUDS_WIDTH), CLOUDS_HEIGHT, CLOUDS_WIDTH, CLOUDS_SCALE, colortex8, 2000.*CLOUDS_DISTANCE);
-    shadowMultiplier = shadowMultiplier*(1.0 - cloud.scalar*CLOUDS_SHADOW_STRENGTH);
+    if ((skylightval + skylightval + skylightval) > 0.05) {
+        vec3 lightDirectionWorld = shadowLightDirection;
+        floatvec3 cloud = traceClouds(worldPos, lightDirectionWorld, 2000.*CLOUDS_DISTANCE, frameTimeCounter, 0.3/(0.05*CLOUDS_WIDTH), CLOUDS_HEIGHT, CLOUDS_WIDTH, CLOUDS_SCALE, colortex8, 2000.*CLOUDS_DISTANCE);
+        shadowMultiplier = shadowMultiplier*(1.0 - cloud.scalar*CLOUDS_SHADOW_STRENGTH);
+    }
     #endif
     vec3 outputColor = outputColorData.rgb*(ambientLight+0.01) + SHADOW_INTENSITY*skylightval*sunColor*brdfv*shadowMultiplier;
     float transparency = outputColorData.a;

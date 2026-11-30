@@ -4,6 +4,14 @@ uniform vec3 cameraPosition;
 #include "/programs/include/wave.glsl"
 #include "/settings.glsl"
 #include "/programs/include/SunColorCalc.glsl"
+
+#ifdef CLOUDS_SHADOW
+uniform sampler2D colortex8;
+uniform float frameTimeCounter;
+#include "/programs/include/cloud.glsl"
+#endif
+
+
 vec3 brdf(vec3 lightDir, vec3 viewDir, float roughness, vec3 normal, vec3 albedo, float metallic, vec3 reflectance) {
     //for ease of use
     float alpha = pow(roughness,2);
@@ -58,6 +66,8 @@ uniform vec3 shadowLightPosition;
 uniform sampler2D specular;
 /* DRAWBUFFERS:0 */
 layout(location = 0) out vec4 outColor0;
+
+float shadowMultiplier = 1.0;
 
 
 in vec4 blockColor;
@@ -171,7 +181,10 @@ void main() {
     if (1.0-sunAngle > 0.0 && 1.0-sunAngle < 0.01) {
     sunColor = sunColor*mix(0.0, 1.0, 100.0 * (1.0-sunAngle));
     }
+
+
     
+
 #if WATER_STYLE == 1
     //if (dhMaterialId == DH_BLOCK_WATER) {
         //water
@@ -187,14 +200,26 @@ void main() {
      brdfv = clamp(brdfv, vec3(0.0), vec3(1.5));
      if ((brdfv.r + brdfv.g + brdfv.b)/3.0 > 0.5) {
         //if (sunAngle > 0.5) 
-        sunColor=sunColor*15;
+        sunColor=sunColor*15.0;
         transparency += clamp((max((brdfv.r + brdfv.g + brdfv.b)/2.0-0.4, 0.0))*(skyLight.r + skyLight.g + skyLight.b)/3.0, 0.0, 1.0);
         //}
      }
      vec3 ambientLightDirection = worldGeoNormal;
     vec3 ambientLight = (blockLight/2*(AMBIENT_INTENSITY) + 0.2*skyLight*SKYLIGHT_INTENSITY)*clamp(dot(ambientLightDirection, normalWorldSpace), 0.0, 1.0);
 
-    outputColor = outputColor*ambientLight + SHADOW_INTENSITY*skylightval*sunColor*brdfv;
+    
+
+    #ifdef CLOUDS_SHADOW
+    if ((skylightval + skylightval + skylightval) > 0.05) {
+        vec3 lightDirectionWorld = shadowLightDirection;
+        floatvec3 cloud = traceClouds(worldPos, lightDirectionWorld, 2000.*CLOUDS_DISTANCE, frameTimeCounter, 0.3/(0.05*CLOUDS_WIDTH), CLOUDS_HEIGHT, CLOUDS_WIDTH, CLOUDS_SCALE, colortex8, 2000.*CLOUDS_DISTANCE);
+        shadowMultiplier = shadowMultiplier*(1.0 - cloud.scalar*CLOUDS_SHADOW_STRENGTH);
+    }
+    #endif
+
+
+
+    outputColor = outputColor*ambientLight + SHADOW_INTENSITY*skylightval*shadowMultiplier*sunColor*brdfv;
 
 
     vec2 texCoord = gl_FragCoord.xy / vec2(viewWidth, viewHeight);
