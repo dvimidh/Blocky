@@ -390,7 +390,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 		if (!hasSceneDepth) {
 			cloudMaxDist = max(cloudMaxDist, far + 1000000.0);
 		}
-		cloudMaxDist = min(cloudMaxDist, 2*CLOUDS_DISTANCE);
+		cloudMaxDist = min(cloudMaxDist, 2.0*CLOUDS_DISTANCE);
 		vec3 cloudRayDirection = normalize(cloudRayEndWorld - cameraPosition);
 		floatvec3 dirtrace = traceClouds(cameraPosition, cloudRayDirection, cloudMaxDist, frameTimeCounter , 0.3/(0.05*thick), center, thick, scale, colortex8, cloudMaxDist);
 		floatvec3 ligtrace;

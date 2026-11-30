@@ -49,7 +49,7 @@ float sunAmount = max(0.0, dot(normalize(pos), normalize(sunPosition)));
 		SkyMult = mix(nightMult, RiseMult, 1./0.05 * (sunAngle-0.95));
 		SkyBoost = mix(vec3(0.1), vec3(0.0), 1./0.05 * (sunAngle-0.95));
 	}
-	myFogColor  = mix(myFogColor,SunRiseColor, max(clamp(pow((sunAmount+0.6)*1.0,1.5)/3.6, 0.0, 1.0) - clamp(abs(0.1*upDot)+upDot/5, 0.0, 1.0),0.0)*(1-rainStrength));
+	myFogColor  = mix(myFogColor,SunRiseColor, max(clamp(pow((sunAmount+0.6)*1.0,1.5)/3.6, 0.0, 1.0) - clamp(abs(0.1*upDot)+upDot/5.0, 0.0, 1.0),0.0)*(1.0-rainStrength));
 
 
 

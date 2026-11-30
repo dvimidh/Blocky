@@ -85,7 +85,7 @@ vec3 brdf(vec3 lightDir, vec3 viewDir, float roughness, vec3 normal, vec3 albedo
     //rhoD *= (1-metallic); //diffuse is 0 for metals
 
     // Geometric attenuation
-    float k = alpha/2;
+    float k = alpha/2.0;
     float geometry = (NdotL / (NdotL*(1.0-k)+k)) * (NdotV / ((NdotV*(1.0-k)+k)));
 
     // Distribution of Microfacets
@@ -95,7 +95,7 @@ vec3 brdf(vec3 lightDir, vec3 viewDir, float roughness, vec3 normal, vec3 albedo
     
 
     vec3 phongDiffuse = rhoD; //
-    vec3 cookTorrance = (fresnelReflectance*normalDistributionFunctionGGX*geometry)/(4*NdotL*NdotV);
+    vec3 cookTorrance = (fresnelReflectance*normalDistributionFunctionGGX*geometry)/(4.0*NdotL*NdotV);
     
     vec3 BRDF = (phongDiffuse+cookTorrance)*NdotL;
    
@@ -131,7 +131,7 @@ void main() {
     perceptualSmoothness = specularData.r;
     metallic = 0.0;
     reflectance = vec3(0);
-    if (specularData.g*255 > 299) {
+    if (specularData.g*255.0 > 299.0) {
         metallic = 1.0;
         reflectance = outputColorData.rgb;
     } else {
@@ -139,7 +139,7 @@ void main() {
     }
     #endif
     float roughness = pow(1.0-perceptualSmoothness, 2.0);
-    float smoothness = 1-roughness;
+    float smoothness = 1.0-roughness;
 
     float lightBrightness = clamp(dot(shadowLightDirection,worldGeoNormal), 0.2, 1.0);
 
@@ -148,12 +148,12 @@ void main() {
     float skylightval = clamp(lightMapCoords.y-0.1, 0.0, 1.0);
     vec3 blockcolor = vec3(BLOCKCOLR, BLOCKCOLG, BLOCKCOLB);
 	
-    vec3 blockLight = pow(texture(lightmaptex, vec2(lightMapCoords.x, 1/32.0)).rgb, vec3(2.2));
+    vec3 blockLight = pow(texture(lightmaptex, vec2(lightMapCoords.x, 1.0/32.0)).rgb, vec3(2.2));
     //blockLight = vec3(pow(lightMapCoords.x/2, 1/2.2));
-    vec3 worldPos = (gbufferModelViewInverse * vec4(viewSpacePosition.xyz, 1)).xyz + cameraPosition;
+    vec3 worldPos = (gbufferModelViewInverse * vec4(viewSpacePosition.xyz, 1.0)).xyz + cameraPosition;
     vec3 dhviewPos = worldPos-cameraPosition;
 	float myDistance = length(dhviewPos);
-    if (myDistance < far+1) {
+    if (myDistance < far+1.0) {
         discard;
     }
     vec3 viewDirection = normalize(cameraPosition - worldPos);
@@ -165,25 +165,25 @@ void main() {
 		skyLight = skyLight*riseColor;
 	}
 	if (sunAngle > 0.025 && sunAngle < 0.075) {
-		skyLight = skyLight*mix(riseColor, dayColor, 1/0.05 * (sunAngle - 0.025));
+		skyLight = skyLight*mix(riseColor, dayColor, 1.0/0.05 * (sunAngle - 0.025));
 	}
 	if (sunAngle > 0.075 && sunAngle < 0.425) {
 		skyLight = skyLight*dayColor;
 	}
 	if (sunAngle > 0.425 && sunAngle < 0.475) {
-		skyLight = skyLight*mix(dayColor, riseColor, 1/0.05 * (sunAngle-0.425));
+		skyLight = skyLight*mix(dayColor, riseColor, 1.0/0.05 * (sunAngle-0.425));
 	}
     if (sunAngle > 0.475 && sunAngle < 0.50) {
         skyLight = skyLight*riseColor;
     }
 	if (sunAngle > 0.50 && sunAngle < 0.525) {
-		skyLight = skyLight*mix(riseColor, nightColor, 1/0.025 * (sunAngle-0.5));
+		skyLight = skyLight*mix(riseColor, nightColor, 1.0/0.025 * (sunAngle-0.5));
 	}
 	if ((sunAngle > 0.525 && sunAngle < 0.975) ) {
 		skyLight = skyLight*nightColor;
 	}
 	if ((sunAngle > 0.975 && sunAngle < 1.0) ) {
-		skyLight  = skyLight*mix(nightColor, riseColor, 1/0.025 * (sunAngle-0.975));
+		skyLight  = skyLight*mix(nightColor, riseColor, 1.0/0.025 * (sunAngle-0.975));
 	}   
     skyLight = skyLight * 1.5;
     skyLight = mix(skyLight, vec3(0.3)*(skyLight.r+skyLight.g + skyLight.b+0.2), rainStrength);
@@ -192,16 +192,15 @@ void main() {
     sunColor = SunColor(sunAngle, rainStrength);
       
     if (sunAngle > 0.0 && sunAngle < 0.01) {
-    sunColor = sunColor*mix(0, 1, 100 * (sunAngle));
+    sunColor = sunColor*mix(0.0, 1.0, 100.0 * (sunAngle));
     }
     if (sunAngle-0.5 > 0.0 && sunAngle-0.5 < 0.01) {
-    sunColor = sunColor*mix(0, 1, 100 * (sunAngle-0.5));
-    }
-    if (0.5-sunAngle > 0.0 && 0.5-sunAngle < 0.01) {
-    sunColor = sunColor*mix(0, 1, 100 * (0.5-sunAngle));
+    sunColor = sunColor*mix(0.0, 1.0, 100.0 * (sunAngle-0.5));
+    }    if (0.5-sunAngle > 0.0 && 0.5-sunAngle < 0.01) {
+    sunColor = sunColor*mix(0.0, 1.0, 100.0 * (0.5-sunAngle));
     }
     if (1.0-sunAngle > 0.0 && 1.0-sunAngle < 0.01) {
-    sunColor = sunColor*mix(0, 1, 100 * (1.0-sunAngle));
+    sunColor = sunColor*mix(0.0, 1.0, 100.0 * (1.0-sunAngle));
     }
      vec3 brdfv = brdf(shadowLightDirection, viewDirection, roughness, normalWorldSpace, outputColorData.rgb, metallic, reflectance);
    vec3 ambientLightDirection = vec3(0.0, 1.0, 0.0);

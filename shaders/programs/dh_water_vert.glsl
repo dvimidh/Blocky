@@ -11,7 +11,7 @@ out vec3 viewSpacePosition;
 out vec3 geoNormal;
 out vec2 texCoord;
 out vec4 tangent;
-out int MatID;
+flat out int MatID;
 void main() {
 
     geoNormal = gl_NormalMatrix* gl_Normal;

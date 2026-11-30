@@ -66,7 +66,7 @@ in vec3 viewSpacePosition;
 in vec3 geoNormal;
 in vec2 texCoord;
 in vec4 tangent;
-in int MatID;
+flat in int MatID;
 mat3 tbnNormalTangent(vec3 normal, vec3 tangent) {
     //for DirectX normal mapping you want to switch the order of these
     vec3 bitangent = cross(tangent, normal);
@@ -115,14 +115,14 @@ void main() {
     vec3 reflectance = vec3(0.1);
     
     float roughness = pow(1.0-perceptualSmoothness, 2.0);
-    float smoothness = 1-roughness;
+    float smoothness = 1.0-roughness;
 
     float lightBrightness = clamp(dot(shadowLightDirection,worldGeoNormal), 0.2, 1.0);
 
     vec3 skyLight = vec3(clamp(lightMapCoords.y-0.1, 0.0, 1.0));
     float skylightval = clamp(lightMapCoords.y-0.1, 0.0, 1.0);
-    vec3 blockLight = pow(texture(lightmaptex, vec2(lightMapCoords.x, 1/32.0)).rgb, vec3(2.2));
-    vec3 worldPos = (gbufferModelViewInverse * vec4(viewSpacePosition.xyz, 1)).xyz + cameraPosition;
+    vec3 blockLight = pow(texture(lightmaptex, vec2(lightMapCoords.x, 1.0/32.0)).rgb, vec3(2.2));
+    vec3 worldPos = (gbufferModelViewInverse * vec4(viewSpacePosition.xyz, 1.0)).xyz + cameraPosition;
     vec3 viewDirection = normalize(cameraPosition - worldPos);
     vec3 riseColor = vec3(AMBRISECOLR, AMBRISECOLG, AMBRISECOLB);
 	vec3 dayColor = vec3(AMBDAYCOLR, AMBDAYCOLG, AMBDAYCOLB);
@@ -150,7 +150,7 @@ void main() {
 		skyLight = skyLight*nightColor;
 	}
 	if ((sunAngle > 0.975 && sunAngle < 1.0) ) {
-		skyLight  = skyLight*mix(nightColor, riseColor, 1/0.025 * (sunAngle-0.975));
+		skyLight  = skyLight*mix(nightColor, riseColor, 1.0/0.025 * (sunAngle-0.975));
 	}   
     skyLight = skyLight * 1.5;
     skyLight = mix(skyLight, vec3(0.3)*(skyLight.r+skyLight.g + skyLight.b+0.2), rainStrength);
@@ -160,16 +160,16 @@ void main() {
     sunColor = SunColor(sunAngle, rainStrength);
       
     if (sunAngle > 0.0 && sunAngle < 0.01) {
-    sunColor = sunColor*mix(0, 1, 100 * (sunAngle));
+    sunColor = sunColor*mix(0.0, 1.0, 100.0 * (sunAngle));
     }
     if (sunAngle-0.5 > 0.0 && sunAngle-0.5 < 0.01) {
-    sunColor = sunColor*mix(0, 1, 100 * (sunAngle-0.5));
+    sunColor = sunColor*mix(0.0, 1.0, 100.0 * (sunAngle-0.5));
     }
     if (0.5-sunAngle > 0.0 && 0.5-sunAngle < 0.01) {
-    sunColor = sunColor*mix(0, 1, 100 * (0.5-sunAngle));
+    sunColor = sunColor*mix(0.0, 1.0, 100.0 * (0.5-sunAngle));
     }
     if (1.0-sunAngle > 0.0 && 1.0-sunAngle < 0.01) {
-    sunColor = sunColor*mix(0, 1, 100 * (1.0-sunAngle));
+    sunColor = sunColor*mix(0.0, 1.0, 100.0 * (1.0-sunAngle));
     }
     
 #if WATER_STYLE == 1
@@ -177,7 +177,7 @@ void main() {
         //water
         smoothness = 0.9;
         metallic = 0.01;
-        roughness = 0.01 * WATER_ROUGHNESS*(0.1 + 5 * pow((outputColor.r + outputColor.g + outputColor.b)/3.0+ 0.8, 2.0));
+        roughness = 0.01 * WATER_ROUGHNESS*(0.1 + 5.0 * pow((outputColor.r + outputColor.g + outputColor.b)/3.0+ 0.8, 2.0));
         reflectance = vec3(WATER_SHININESS * 0.25);
         //outputColor = vec3(outputColor.r/10, clamp(outputColor.g*1.3, 0.0, 0.2), clamp(outputColor.b*1.5, 0.0, 0.4));
     //}
@@ -185,10 +185,10 @@ void main() {
 
     vec3 brdfv = brdf(shadowLightDirection, viewDirection, roughness, normalWorldSpace, outputColor, metallic, reflectance);
      brdfv = clamp(brdfv, vec3(0.0), vec3(1.5));
-     if ((brdfv.r + brdfv.g + brdfv.b)/3 > 0.5) {
+     if ((brdfv.r + brdfv.g + brdfv.b)/3.0 > 0.5) {
         //if (sunAngle > 0.5) 
         sunColor=sunColor*15;
-        transparency += clamp((max((brdfv.r + brdfv.g + brdfv.b)/2-0.4, 0.0))*(skyLight.r + skyLight.g + skyLight.b)/3, 0.0, 1.0);
+        transparency += clamp((max((brdfv.r + brdfv.g + brdfv.b)/2.0-0.4, 0.0))*(skyLight.r + skyLight.g + skyLight.b)/3.0, 0.0, 1.0);
         //}
      }
      vec3 ambientLightDirection = worldGeoNormal;
@@ -212,5 +212,5 @@ void main() {
     
 
 
-    outColor0 =vec4(pow(outputColor,vec3(1/2.2)), transparency);
+    outColor0 =vec4(pow(outputColor,vec3(1.0/2.2)), transparency);
 }
