@@ -114,6 +114,7 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
     //light direction
     //sunColor = sunColor * 1.5;
     //normal calc
+
     vec3 worldGeoNormal = normalize((gbufferModelViewInverse * vec4(geoNormal, 0.0)).xyz);
     vec3 worldTangent = normalize((gbufferModelViewInverse * vec4(tangent.xyz, 0.0)).xyz);
     
@@ -202,7 +203,7 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
     vec4 shadowColor = texture2D(shadowcolor0, fragShadowScreenSpace.xy);
 
     #endif
-   
+    vec2 lightMapCoordsNew = lightMapCoords / (30.0 / 32.0) - (1.0 / 32.0);
     #ifdef SHADOW
     if(shadowDistance > 0.0) {
         if(isInShadow == 0.0) {
@@ -219,15 +220,15 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
 
         }
     } else {
-        shadowMultiplier = vec3(pow(texture(lightmap, vec2(lightMapCoords.y, 1/32.0)).rgb, vec3(5.2)));
+        shadowMultiplier = vec3(pow(texture2D(lightmap, vec2(lightMapCoordsNew.y, 1.0/32.0)).rgb, vec3(5.2)));
     }
     #endif
     #ifndef SHADOW
-    shadowMultiplier = vec3(pow(texture(lightmap, vec2(lightMapCoords.y, 1/32.0)).rgb, vec3(5.2)));
+    shadowMultiplier = vec3(pow(texture2D(lightmap, vec2(lightMapCoordsNew.y, 1.0/32.0)).rgb, vec3(5.2)));
     #endif
 
 
-    if(abs(EntityID - 10008.) < 0.5 && abs(fragShadowScreenSpace.z - texture(shadowtex1, fragShadowScreenSpace.xy).r) < 0.003) {
+    if(abs(EntityID - 10008.) < 0.5 && abs(fragShadowScreenSpace.z - texture2D(shadowtex1, fragShadowScreenSpace.xy).r) < 0.003) {
         shadowMultiplier = vec3(1.0, 1.0, 1.0);
     }
 
@@ -242,9 +243,10 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
 
 
     //block and sky lighting
-    vec3 blockLight = pow(texture(lightmap, vec2(lightMapCoords.x, 1./32.0)).rgb, vec3(4.2/BLOCKLIGHTSPREAD));
-    vec3 skyLight = vec3(clamp(lightMapCoords.y-0.06666666666, 0.0, 1.0));
-    float skyLightVal = clamp(lightMapCoords.y-0.06666666666, 0.0, 1.0);
+    vec3 blockLight = pow(texture2D(lightmap, vec2(lightMapCoordsNew.x, 1./32.0)).rgb - 0.06666666666, vec3(4.2/BLOCKLIGHTSPREAD));
+    blockLight = clamp(blockLight, vec3(0.0), vec3(1.0));
+    vec3 skyLight = vec3(clamp(lightMapCoordsNew.y - 0.06666666666, 0.0, 1.0));
+    float skyLightVal = clamp(lightMapCoordsNew.y - 0.06666666666, 0.0, 1.0);
     skyLightVal *= 1.0/0.9;
     float skyLightDirect = pow(mix(0.0, 1.0, clamp((skyLightVal-0.5)*2.0, 0.0, 1.0)), 1.);
 
@@ -281,19 +283,12 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
     skyLight = mix(skyLight, vec3(0.3)*(skyLight.r+skyLight.g + skyLight.b+0.2), rainStrength);
 
 
-    //Voxel Data (I hope)
-    //vec3 voxel_pos_unrounded = fragFeetPlayerSpaceBackup-normalize(normalWorldSpace)*0.05 + fract(cameraPosition) + VOXEL_AREA/2;
-    //ivec3 voxel_pos = ivec3(fragFeetPlayerSpaceBackup-normalize(normalWorldSpace)*0.05 + fract(cameraPosition) + VOXEL_AREA/2.);
-    //if(fract(voxel_pos_unrounded.x) < 0.05 || fract(voxel_pos_unrounded.x) > 0.95) {
-        //voxel_pos.x = /*int(voxel_pos.x - normalize(normalWorldSpace).x);*/ int(voxel_pos.x+1);
-    //}
-    //vec4 bytes = unpackUnorm4x8(texture3D(cSampler2, vec3(voxel_pos)/vec3(VOXEL_AREA)).r);
     
     //ambient lighting
     vec3 ambientLightDirection = vec3(0.0, 1.0, 0.0);
     vec3 ambientLight;
     vec3 brdfv;
-    if(abs(EntityID - 10008.) < 0.5 && abs(fragShadowScreenSpace.z - texture(shadowtex1, fragShadowScreenSpace.xy).r) < 0.5) {
+    if(abs(EntityID - 10008.) < 0.5 && abs(fragShadowScreenSpace.z - texture2D(shadowtex1, fragShadowScreenSpace.xy).r) < 0.5) {
         brdfv = brdfg(shadowLightDirection, viewDirection, roughness, normalWorldSpace, albedo, metallic, reflectance);
     } else {
         brdfv = brdf(shadowLightDirection, viewDirection, roughness, normalWorldSpace, albedo, metallic, reflectance);
@@ -302,9 +297,7 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
    
     
     ambientLight = (blockLight/2.*(AMBIENT_INTENSITY)*blockcolor + 0.2*skyLight*SKYLIGHT_INTENSITY)*clamp(dot(ambientLightDirection, normalWorldSpace), 0.8, 1.0);
-    
     vec3 outputColor =vec3(0);
-
     #if WATER_STYLE == 1
     if(abs(EntityID-10006.) < 0.5) {
 
@@ -313,9 +306,7 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
 
     
 
-     if ((brdfv.r + brdfv.g + brdfv.b)/3. < 1.0) {
-        //brdf = min(brdf, brdf/5000);
-     } 
+
      if ((brdfv.r + brdfv.g + brdfv.b)/3.*(shadowMultiplier.r + shadowMultiplier.b + shadowMultiplier.g)/3. > 0.9 && transparency > 0.1) {
         
         sunColor=sunColor*50.4*(1.1-rainStrength);
@@ -325,15 +316,15 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
      }
      //transparency += clamp(min((brdfv.r + brdfv.g + brdfv.b)/2, 0.3) + (max((brdfv.r + brdfv.g + brdfv.b)/2-0.4, 0.0))*(shadowMultiplier.r + shadowMultiplier.g + shadowMultiplier.b)/3, 0.0, 1.0);
 
-     outputColor = (albedo * (ambientLight+0.01*MINIMUMLIGHT)*pow(ao, 3.5*AMB_AO_STRENGTH) + (SHADOW_INTENSITY)*shadowMultiplier*sunColor*brdfv*pow(ao, 2.0*SUN_AO_STRENGTH));
+     outputColor = (albedo * (ambientLight+0.005*MINIMUMLIGHT)*pow(ao, 3.5*AMB_AO_STRENGTH) + (SHADOW_INTENSITY)*shadowMultiplier*sunColor*brdfv*pow(ao, 2.0*SUN_AO_STRENGTH));
     } else{
         brdfv = clamp(brdfv, vec3(0.0), vec3(3.5 - rainStrength*1.8));
-        outputColor = (albedo * (ambientLight+0.01*MINIMUMLIGHT)*pow(ao, 3.5*AMB_AO_STRENGTH) + (SHADOW_INTENSITY)*shadowMultiplier*sunColor*brdfv*pow(ao, 2.0*SUN_AO_STRENGTH));
+        outputColor = (albedo * (ambientLight+0.005*MINIMUMLIGHT)*pow(ao, 3.5*AMB_AO_STRENGTH) + (SHADOW_INTENSITY)*shadowMultiplier*sunColor*brdfv*pow(ao, 2.0*SUN_AO_STRENGTH));
     }
     #endif 
     #if WATER_STYLE != 1
     
-    outputColor = (albedo * (ambientLight+0.01*MINIMUMLIGHT)*pow(ao, 3.5*AMB_AO_STRENGTH) + (SHADOW_INTENSITY)*shadowMultiplier*sunColor*brdfv*pow(ao, 2.0*SUN_AO_STRENGTH));
+    outputColor = (albedo * (ambientLight+0.005*MINIMUMLIGHT)*pow(ao, 3.5*AMB_AO_STRENGTH) + (SHADOW_INTENSITY)*shadowMultiplier*sunColor*brdfv*pow(ao, 2.0*SUN_AO_STRENGTH));
     
     #endif
     //return vec4(outputColor*pow(ao, 2.0), transparency);

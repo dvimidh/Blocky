@@ -33,6 +33,7 @@ uniform float constantMood;
 uniform int isEyeInWater;
 uniform int worldTime;
 uniform vec3 shadowLightPosition;
+vec3 caveFogColor = vec3(0.01, 0.01, 0.03);
 vec3 projectAndDivide(mat4 projectionMatrix, vec3 position){
 	vec4 homPos = projectionMatrix * vec4(position, 1.0);
 	return homPos.xyz / homPos.w;
@@ -132,12 +133,9 @@ vec3 applyFog( in vec3  col,  // color of pixel
 	vec3 NDCPosndh = vec3(texCoord.xy, depth) * 2.0 - 1.0;
   	vec3 viewPosndh = projectAndDivide(gbufferProjectionInverse, NDCPosndh);
 	float upDot = dot(normalize(viewPosndh), normalize(gbufferModelView[1].xyz));
-	#ifdef END_DIMENSION
-	myFogColor = vec3(0.0);
-	#else
 	myFogColor  = mix(myFogColor,SunRiseColor, max(clamp(pow((sunAmount+0.6)*1.0,1.5)/3.6, 0.0, 1.0) - clamp(abs(0.1*upDot)+upDot/5., 0.0, 1.0),0.0)*(1.-rainStrength));
-	#endif
 
+	myFogColor = mix(myFogColor, caveFogColor, clamp(3.0 - ro.y/25.0, 0.0, 1.0));
 	if (isEyeInWater == 1) {
 		fogAmount = t * 0.02;
 		myFogColor = mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5);
@@ -332,7 +330,9 @@ float fogFactor = clamp(exp(-1.5 * (2.0 - (myDistance / far)*2.)), 0.0, 1.0);
 
 myFogColor = fogColorCalc(sunAngle, rainStrength);
 
-	myFogColor = calcSkyColor(viewPos, myFogColor, sunAngle, 0.0);
+myFogColor = mix(myFogColor, caveFogColor, clamp(3.0 - cameraPosition.y/25.0, 0.0, 1.0));
+
+myFogColor = calcSkyColor(viewPos, myFogColor, sunAngle, 0.0);
 if (isEyeInWater == 0) {
 color.rgb = mix(color.rgb, myFogColor, fogFactor);
 if (depth < depthT-0.01) {
