@@ -5,7 +5,7 @@
 #ifdef BLOOM
 
 in vec2 texCoord; // full-res input
-uniform sampler2D colortex4;
+uniform sampler2D colortex3;
 float offset = BLOOM_SPREAD;        
 uniform float viewWidth;
 uniform float viewHeight;
@@ -18,8 +18,8 @@ float gaussianWeight(float x, float sigma)
 vec2 direction = vec2(1.0, 0.0); // Horizontal blur
 void main() {
 
-    int kernel_size = BLOOM_KERNEL_SIZE; // Number of samples on one side of the center sample
-    /* Variable to hold our final color for the current pixel */
+    int kernel_size = int(BLOOM_SPREAD); 
+
 	vec4 sum = vec4(0.0);
 	/* Sum of all weights */
 	float weightSum = 0.0;
@@ -29,20 +29,20 @@ void main() {
 	/* Sample along the direction vector (horizontal or vertical) */
 	for (int i = -kernel_size; i <= kernel_size; ++i) {
 		/* Calculate the required weight for this 1D sample */
-		float w = gaussianWeight(float(i)*BLOOM_SPREAD, BLOOM_SIGMA);
+		float w = gaussianWeight(float(i), 0.333333333*kernel_size);
 		
 		/* Offset from the current pixel along the specified direction */
-		vec2 offset = vec2(i) * direction * BLOOM_SPREAD * frameSizeRCP;
+		vec2 offset = vec2(i) * direction * frameSizeRCP;
 
 		/* Read and sum up the contribution of that pixel, weighted */
-		sum += texture2D(colortex4, texCoord + offset) * w;
+		sum += texture2D(colortex3, texCoord + offset) * w;
 		weightSum += w;
 	}
 
 	/* Return the sum, divided by the total weight (normalization) */
 	
 
-    /*DRAWBUFFERS:4 */
+    /*DRAWBUFFERS:3 */
     
 	gl_FragData[0] = (sum / weightSum);
 

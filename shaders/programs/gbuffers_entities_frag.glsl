@@ -60,10 +60,10 @@ void main() {
     vec3 albedo = mix(pow(outputColorData.rgb,vec3(2.2)) * pow(foliageColor,vec3(2.2)), entityColor.rgb, entityColor.a);
     float transparency = outputColorData.a;
     if (abs(entityId-10100) < 0.5) {
-        albedo = albedo.rgb*2;
-        transparency = transparency * min((albedo.r + albedo.g + albedo.b + 0.5)/2.0, 1.0);
+        albedo = albedo.rgb*2.0;
+        //transparency = transparency * min((albedo.r + albedo.g + albedo.b + 1.0)/2.0, 1.0);
     }
-    if(transparency < 0.1) {
+    if(transparency < 0.001) {
         discard;
     }
 

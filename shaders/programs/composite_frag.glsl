@@ -33,7 +33,7 @@ uniform float constantMood;
 uniform int isEyeInWater;
 uniform int worldTime;
 uniform vec3 shadowLightPosition;
-vec3 caveFogColor = vec3(0.01, 0.01, 0.03);
+vec3 caveFogColor = vec3(0.1, 0.1, 0.3);
 vec3 projectAndDivide(mat4 projectionMatrix, vec3 position){
 	vec4 homPos = projectionMatrix * vec4(position, 1.0);
 	return homPos.xyz / homPos.w;
@@ -70,7 +70,9 @@ vec3 color = texture2DLod(colortex0, texCoord, 0.0).rgb;
 vec4 colorCloud = texture2DLod(colortex6, texCoord, 0.0);
 vec3 colorParticles = texture2DLod(colortex5, texCoord, 0.0).rgb;
 float Particlestransparency = texture2DLod(colortex5, texCoord, 0.0).a;
-float transparency = texture2DLod(colortex7, texCoord, 0.0).b;
+vec4 transparencyFull = texture2D(colortex7, texCoord, 0.0);
+float transparency = transparencyFull.a;
+
 vec3 myFogColor = vec3(0);
 float depth = texture2D(depthtex0, texCoord).r;
 
@@ -180,7 +182,9 @@ bool cloudLightTrace = false;
 
 
 void main() {
-
+	if(transparency < 0.01) {
+		transparencyFull = vec4(1.0);
+	}
 
 
 	#ifdef DISTANT_HORIZONS
@@ -357,7 +361,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
     #endif
 	#endif
 
-	vec3 NDCPos2 = vec3(texCoord.xy, depth) * 2.0 - 1.0;
+	vec3 NDCPos2 = vec3(texCoord.xy, depthT) * 2.0 - 1.0;
   	vec3 viewPos2 = projectAndDivide(gbufferProjectionInverse, NDCPos2);
 	float myDistance = length(viewPos2);
 	vec3 eyePlayerPos = (gbufferModelViewInverse*vec4(viewPos2, 1.0)).xyz;
@@ -371,7 +375,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 		vec3 lightDirectionWorld = normalize((gbufferModelViewInverse* vec4(shadowLightPosition, 1.0)).xyz);
 		vec3 cloudRayEndWorld = worldPos;
 		float cloudMaxDist = length(cloudRayEndWorld - cameraPosition);
-		bool hasSceneDepth = depth < 1.0;
+		bool hasSceneDepth = depthT < 1.0;
 		#ifdef DISTANT_HORIZONS
 		float cloudDhDepth = texture(dhDepthTex0, texCoord).r;
 		if (cloudDhDepth < 1.0) {
@@ -415,7 +419,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 		cloudShadow = smoothstep(0.01, 0.9, max(cloudShadow/(1.0+.2*pow(sunDot, 8.0)) - (edgeBoost.r + edgeBoost.g + edgeBoost.b)/2.0, 0.0));
 		
 		vec3 cloudColor = mix(vec3(increaseSaturation(sunColor, 1.2)*0.7 + pow(sunDot, 4.0)*increaseSaturation(sunColor, 1.2)*0.7 + 0.025) + vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), cloudShadow);
-		color = mix(color, (cloudColor + 0.05 - bottomboost*0.05)*(1.0 - 0.5*rainStrength), clamp(cloudOpacity*distanceFade, 0.0, 1.0));
+		color = mix(color, (cloudColor + 0.05 - bottomboost*0.05)*(1.0 - 0.5*rainStrength)*mix(transparencyFull.rgb, vec3(1.0), transparency), clamp((cloudOpacity)*distanceFade - transparency, 0.0, 1.0));
 	}
 	
 
@@ -425,7 +429,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 	color = mix(color, colorParticles.rgb, Particlestransparency);
 	vec3 baseColor = color;
 	float brightness = GetLuminance(baseColor);
-	float bloomThreshold = 0.4;
+	float bloomThreshold = 0.6;
 	float bloom = max(brightness - bloomThreshold, 0.0);
 	color = baseColor * pow(clamp(bloom, 0.0, 1.0), 5.0) * BLOOM_STRENGTH/2.;
 	/*DRAWBUFFERS:01 */

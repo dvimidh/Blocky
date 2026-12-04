@@ -1,4 +1,4 @@
-#version 430 compatibility
+#version 330 compatibility
 
 #include "/settings.glsl"
 
@@ -114,14 +114,16 @@ void main() {
         
     }
     #endif
+    
     float doit = 0.0;
-    if (transparency<0.9 && transparency>0.1) {
+    if (transparency<0.99 && transparency>0.01) {
         
         storeWater = outputColor.rgb;
         doit = 1.0;
     } else {
         storeWater = vec3(0.0);
     }
+    
     if (abs(EntityID-10010.) < 0.5) {
 //outputColor.rgb = 20.5*smoothstep(outputColor.rgb, vec3(0.0), vec3(20.5));
     }
@@ -131,6 +133,6 @@ void main() {
     outColor0 = vec4(pow(outputColor.rgb + emmissive, vec3(1./2.2)), transparency);
     
     //outColor0 = vec4(1.0);
-    outColor1 = vec4(storeWater.rg*doit, transparency*doit, doit);
+    outColor1 = vec4(storeWater.rgb*doit, transparency*doit);
 
 }

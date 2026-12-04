@@ -35,7 +35,7 @@ void main() {
     // normalize and apply strength
     vec3 outCol = (col / 12.0);
 
-    /*DRAWBUFFERS:3 */
+    /*DRAWBUFFERS:4 */
     
 	gl_FragData[0] = vec4(outCol, 1.0);
 
