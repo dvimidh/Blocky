@@ -39,7 +39,6 @@ void main() {
 }
 
 #else
-uniform sampler2D colortex1;
 void main() {
     discard;
 }

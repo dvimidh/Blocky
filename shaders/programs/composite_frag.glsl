@@ -360,7 +360,8 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 }
     #endif
 	#endif
-
+	vec3 NDCPosnt = vec3(texCoord.xy, depth) * 2.0 - 1.0;
+  	vec3 viewPosnt = projectAndDivide(gbufferProjectionInverse, NDCPosnt);
 	vec3 NDCPos2 = vec3(texCoord.xy, depthT) * 2.0 - 1.0;
   	vec3 viewPos2 = projectAndDivide(gbufferProjectionInverse, NDCPos2);
 	float myDistance = length(viewPos2);
@@ -376,6 +377,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 		vec3 cloudRayEndWorld = worldPos;
 		float cloudMaxDist = length(cloudRayEndWorld - cameraPosition);
 		bool hasSceneDepth = depthT < 1.0;
+		float TransparencyDepth = length(viewPosnt);
 		#ifdef DISTANT_HORIZONS
 		float cloudDhDepth = texture(dhDepthTex0, texCoord).r;
 		if (cloudDhDepth < 1.0) {
@@ -406,6 +408,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 		}
 		float fadeEnd = CLOUDS_DISTANCE;   // fully faded by this distance
 		float fadeStart = 0.3 * fadeEnd;
+
 		float cloudDistance = length(dirtrace.vector3 - cameraPosition);
 		float distanceFade = 1.0 - smoothstep(fadeStart, fadeEnd, cloudDistance);
 		float cloudOpacity = dirtrace.scalar;
@@ -413,13 +416,17 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 		float mid = 0.2*cloudOpacity/(cloudOpacity*0.3 + 1.);
 		float cloudShadow = clamp(pow(ligtrace.scalar +  mid/2.0, 0.5), 0.0, 1.0);
 		vec3 viewDir = normalize(worldPos - cameraPosition);
+		vec4 transparencyEdit = vec4(transparencyFull.rgb, transparency);
+		if (TransparencyDepth > cloudDistance) {
+			transparencyEdit = vec4(1.0, 1.0, 1.0, 0.0);
+		}
 
 		float sunDot = pow(max(dot(viewDir, lightDirectionWorld), 0.0), 2.0);
 		vec3 edgeBoost = edge * sunDot * 1.2 * sunColor;
 		cloudShadow = smoothstep(0.01, 0.9, max(cloudShadow/(1.0+.6*pow(sunDot, 8.0)) - (edgeBoost.r + edgeBoost.g + edgeBoost.b)/2.0, 0.0));
 		
 		vec3 cloudColor = mix(vec3(increaseSaturation(sunColor, 1.2)*0.7 + pow(sunDot, 4.0)*increaseSaturation(sunColor, 1.2)*0.7 + 0.025) + vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), cloudShadow);
-		color = mix(color, (cloudColor + 0.05 - bottomboost*0.05)*(1.0 - 0.5*rainStrength)*mix(transparencyFull.rgb, vec3(1.0), transparency), clamp((cloudOpacity)*distanceFade - transparency, 0.0, 1.0));
+		color = mix(color, (cloudColor + 0.05 - bottomboost*0.05)*(1.0 - 0.5*rainStrength)*mix(transparencyEdit.rgb, vec3(1.0), transparencyEdit.a), clamp((cloudOpacity)*distanceFade - transparencyEdit.a, 0.0, 1.0));
 	}
 	
 
@@ -430,6 +437,9 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 	vec3 baseColor = color;
 	float brightness = GetLuminance(baseColor);
 	float bloomThreshold = 0.5;
+	#if TONEMAP == 0
+		bloomThreshold = 0.6;
+	#endif
 	float bloom = max(brightness - bloomThreshold, 0.0);
 	color = baseColor * pow(clamp(bloom, 0.0, 1.0), 5.0) * BLOOM_STRENGTH/2.;
 	/*DRAWBUFFERS:01 */

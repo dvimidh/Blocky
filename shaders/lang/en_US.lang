@@ -117,6 +117,11 @@ option.BLOOM.comment = The halo around bright things
 option.EXPOSURE = Exposure
 option.EXPOSURE.comment = How easy it is to get to white.  Lower values handle brighter things better
 
+option.TONEMAP = Tonemap
+option.TONEMAP.comment = Which Tonemap to use. Lottes - Handles Whites better and better contrast. Legacy - closer to a linear mapping, for those who miss the old Blocky.
+value.TONEMAP.0 = Legacy
+value.TONEMAP.1 = Lottes
+
 option.SKY_SATURATION = Sky Saturation
 option.SKY_SATURATION.comment = The strength of colors in the sky.  Higher values make colors pop more
 

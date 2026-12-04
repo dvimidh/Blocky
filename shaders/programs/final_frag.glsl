@@ -9,7 +9,7 @@ uniform sampler2D colortex0;
 vec3 tonemap_lottes(vec3 rgb) {
 	const vec3 a      = vec3(1.6); // Constrast
 	const vec3 d      = vec3(1.02); // Shoulder contrast	
-	const vec3 hdr_max = vec3(6);  // White point
+	const vec3 hdr_max = vec3(6.0);  // White point
 	const vec3 mid_in  = vec3(0.13); // Fixed midpoint x		
 	const vec3 mid_out = vec3(0.085); // Fixed midput y
 
@@ -49,7 +49,12 @@ vec3 increaseSaturation(vec3 rgb, float adjustment) {
 
 void main() {
 	vec3 color = texture2DLod(colortex0, texCoord, 0.0).rgb;
+	#if TONEMAP == 0
+		color = tonemapMe3(color);
+	#endif
+	#if TONEMAP == 1
     color = mix(tonemap_lottes(color), color, 0.0); 
+	#endif
 	color = increaseSaturation(color, SATURATION);
     /*DRAWBUFFERS:0 */
     //color = color / (color+vec3(1.0));
