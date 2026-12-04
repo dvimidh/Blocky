@@ -416,7 +416,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 
 		float sunDot = pow(max(dot(viewDir, lightDirectionWorld), 0.0), 2.0);
 		vec3 edgeBoost = edge * sunDot * 1.2 * sunColor;
-		cloudShadow = smoothstep(0.01, 0.9, max(cloudShadow/(1.0+.2*pow(sunDot, 8.0)) - (edgeBoost.r + edgeBoost.g + edgeBoost.b)/2.0, 0.0));
+		cloudShadow = smoothstep(0.01, 0.9, max(cloudShadow/(1.0+.6*pow(sunDot, 8.0)) - (edgeBoost.r + edgeBoost.g + edgeBoost.b)/2.0, 0.0));
 		
 		vec3 cloudColor = mix(vec3(increaseSaturation(sunColor, 1.2)*0.7 + pow(sunDot, 4.0)*increaseSaturation(sunColor, 1.2)*0.7 + 0.025) + vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), cloudShadow);
 		color = mix(color, (cloudColor + 0.05 - bottomboost*0.05)*(1.0 - 0.5*rainStrength)*mix(transparencyFull.rgb, vec3(1.0), transparency), clamp((cloudOpacity)*distanceFade - transparency, 0.0, 1.0));
@@ -429,7 +429,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 	color = mix(color, colorParticles.rgb, Particlestransparency);
 	vec3 baseColor = color;
 	float brightness = GetLuminance(baseColor);
-	float bloomThreshold = 0.6;
+	float bloomThreshold = 0.5;
 	float bloom = max(brightness - bloomThreshold, 0.0);
 	color = baseColor * pow(clamp(bloom, 0.0, 1.0), 5.0) * BLOOM_STRENGTH/2.;
 	/*DRAWBUFFERS:01 */

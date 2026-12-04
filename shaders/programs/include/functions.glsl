@@ -296,7 +296,7 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
     vec3 blockcolor = vec3(BLOCKCOLR, BLOCKCOLG, BLOCKCOLB);
    
     
-    ambientLight = (blockLight/2.*(AMBIENT_INTENSITY)*blockcolor + 0.2*skyLight*SKYLIGHT_INTENSITY)*clamp(dot(ambientLightDirection, normalWorldSpace), 0.8, 1.0);
+    ambientLight = (blockLight*3.0*(AMBIENT_INTENSITY)*blockcolor + 0.2*skyLight*SKYLIGHT_INTENSITY)*clamp(dot(ambientLightDirection, normalWorldSpace), 0.8, 1.0);
     vec3 outputColor =vec3(0);
     #if WATER_STYLE == 1
     if(abs(EntityID-10006.) < 0.5) {

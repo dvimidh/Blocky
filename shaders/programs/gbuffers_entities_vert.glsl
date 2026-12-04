@@ -14,15 +14,15 @@ uniform mat4 gbufferModelViewInverse;
 uniform vec3 chunkOffset;
 uniform vec3 cameraPosition;
 in vec4 mc_Entity;
-out float EntityID;
-out vec2 texCoord;
-out vec3 foliageColor;
-out vec2 lightMapCoords;
-out vec3 viewSpacePosition;
-out vec3 geoNormal;
-out vec4 tangent;
-out float ao;
-out vec3 foot_pos;
+varying float EntityID;
+varying vec2 texCoord;
+varying vec3 foliageColor;
+varying vec2 lightMapCoords;
+varying vec3 viewSpacePosition;
+varying vec3 geoNormal;
+varying vec4 tangent;
+varying float ao;
+varying vec3 foot_pos;
 void main() {
 
     tangent = vec4(normalize(gl_NormalMatrix * at_tangent.rgb), at_tangent.a);

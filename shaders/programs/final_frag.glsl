@@ -7,10 +7,10 @@ uniform sampler2D colortex0;
 // Timothy Lottes 2016, "Advanced Techniques and Optimization of HDR Color Pipelines"
 // https://gpuopen.com/wp-content/uploads/2016/03/GdcVdrLottes.pdf
 vec3 tonemap_lottes(vec3 rgb) {
-	const vec3 a      = vec3(1.7); // Constrast
+	const vec3 a      = vec3(1.6); // Constrast
 	const vec3 d      = vec3(1.02); // Shoulder contrast	
 	const vec3 hdr_max = vec3(6);  // White point
-	const vec3 mid_in  = vec3(0.12); // Fixed midpoint x		
+	const vec3 mid_in  = vec3(0.13); // Fixed midpoint x		
 	const vec3 mid_out = vec3(0.085); // Fixed midput y
 
 	const vec3 b =
@@ -49,7 +49,7 @@ vec3 increaseSaturation(vec3 rgb, float adjustment) {
 
 void main() {
 	vec3 color = texture2DLod(colortex0, texCoord, 0.0).rgb;
-    color = mix(tonemapMe3(color), color, 0.0); 
+    color = mix(tonemap_lottes(color), color, 0.0); 
 	color = increaseSaturation(color, SATURATION);
     /*DRAWBUFFERS:0 */
     //color = color / (color+vec3(1.0));
