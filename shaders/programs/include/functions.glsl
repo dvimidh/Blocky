@@ -243,10 +243,9 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
 
 
     //block and sky lighting
-    vec3 blockLight = pow(texture2D(lightmap, vec2(lightMapCoordsNew.x, 1./32.0)).rgb - 0.06666666666, vec3(4.2/BLOCKLIGHTSPREAD));
-    blockLight = clamp(blockLight, vec3(0.0), vec3(1.0));
-    vec3 skyLight = vec3(clamp(lightMapCoordsNew.y - 0.06666666666, 0.0, 1.0));
-    float skyLightVal = clamp(lightMapCoordsNew.y - 0.06666666666, 0.0, 1.0);
+    vec3 blockLight = pow(texture2D(lightmap, vec2(lightMapCoords.x, 1./32.0)).rgb, vec3(4.2/BLOCKLIGHTSPREAD));
+    vec3 skyLight = vec3(clamp(lightMapCoords.y - 0.06666666666, 0.0, 1.0));
+    float skyLightVal = clamp(lightMapCoords.y - 0.06666666666, 0.0, 1.0);
     skyLightVal *= 1.0/0.9;
     float skyLightDirect = pow(mix(0.0, 1.0, clamp((skyLightVal-0.5)*2.0, 0.0, 1.0)), 1.);
 
