@@ -1,7 +1,7 @@
 #version 330 compatibility
 
 #include "/settings.glsl"
-
+//based on https://moonjump.com/game-dev-mechanics-volumetric-lighting-god-rays-how-it-works/
 in vec2 texCoord;
 uniform sampler2D colortex4;
 uniform vec3 sunPosition;
