@@ -3,6 +3,8 @@
 #include "/settings.glsl"
 in vec2 texCoord;
 uniform sampler2D colortex0;
+uniform sampler2D colortex2;
+uniform sampler2D colortex4;
 
 // Timothy Lottes 2016, "Advanced Techniques and Optimization of HDR Color Pipelines"
 // https://gpuopen.com/wp-content/uploads/2016/03/GdcVdrLottes.pdf
@@ -49,6 +51,7 @@ vec3 increaseSaturation(vec3 rgb, float adjustment) {
 
 void main() {
 	vec3 color = texture2DLod(colortex0, texCoord, 0.0).rgb;
+	color = color + tonemapMe3(texture2D(colortex2, texCoord).rgb);
 	#if TONEMAP == 0
 		color = tonemapMe3(color);
 	#endif
@@ -56,9 +59,12 @@ void main() {
     color = mix(tonemap_lottes(color), color, 0.0); 
 	#endif
 	color = increaseSaturation(color, SATURATION);
+	//color = vec3(0.0);
+
     /*DRAWBUFFERS:0 */
     //color = color / (color+vec3(1.0));
     //color = vec3(1.0) - exp(-color * exposure);
+	//color = texture2D(colortex4, texCoord).rgb;
     gl_FragData[0] = vec4(color, 1.0);
 	//gl_FragData[0] = vec4(color, 1.0);
 }

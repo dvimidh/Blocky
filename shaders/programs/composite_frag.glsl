@@ -185,7 +185,15 @@ void main() {
 	if(transparency < 0.01) {
 		transparencyFull = vec4(1.0);
 	}
-
+	vec3 sunRayCol = vec3(1.0, 0.60, 0.45)*2.0;
+	vec3 moonRayCol = vec3(0.55, 0.68, 1.0)*0.5;
+	vec3 sunRainCol = vec3(0.62, 0.67, 0.75);
+	vec3 moonRainCol = vec3(0.50, 0.56, 0.68)*0.5;
+	float sunRayWeight = pow(max(dot(normalize(viewSpacePosition), normalize(sunPosition)), 0.0), 40.0);
+	float moonRayWeight = pow(max(dot(normalize(viewSpacePosition), normalize(moonPosition)), 0.0), 40.0);
+	vec3 rayColor = mix(sunRayCol, sunRainCol, rainStrength) * sunRayWeight
+		+ mix(moonRayCol, moonRainCol, rainStrength) * moonRayWeight;
+	vec3 mul = vec3(0.0);
 
 	#ifdef DISTANT_HORIZONS
 	float dhDepth = texture(dhDepthTex0, texCoord).r;
@@ -196,6 +204,7 @@ void main() {
 	if (length(dhviewPos) < length(viewPos) && colorCloud.a > 0.01) {
 		colorCloud =vec4(0.0);
 		calctransparency = false;
+		mul = vec3(0.0);
 	}
 	#endif
 	myFogColor = fogColorCalc(sunAngle, rainStrength);
@@ -208,15 +217,15 @@ void main() {
 	bool ifsky;
 	if (dhDepth == 1.0) {
 		ifsky = true;
+		mul = vec3(0.0);
+		if (depthT >= 1.0 - 1e-6) {
+			mul = rayColor;
+		}
 		myFogColor = fogColorCalc(sunAngle, rainStrength);
 		vec3 NDCPos = vec3(texCoord.xy, depth) * 2.0 - 1.0;
   		vec3 viewPos = projectAndDivide(gbufferProjectionInverse, NDCPos);
-		#ifdef END_DIMENSION
-		myFogColor = vec3(0.0);
-		#else
 		myFogColor = calcSkyColor(viewPos, myFogColor, sunAngle, 0.0);
-		#endif
-			float sunAmount = dot(normalize(viewPos), normalize(sunPosition));
+		float sunAmount = dot(normalize(viewPos), normalize(sunPosition));
 
 	
 	}
@@ -230,6 +239,7 @@ void main() {
 	vec3 cameraToPoint = dhworldPos - cameraPosition;
 	cameraToPoint = normalize(cameraToPoint);
 	color.rgb = applyFog(color.rgb, myDistance, cameraPosition, cameraToPoint, sunDirectionEyePlayerPos, moonDirectionEyePlayerPos, mix(6*FOG_INTENSITY/1000, 6*RAIN_FOG_INTENSITY/1000, rainStrength), 0.01, ifsky);
+	
 	#endif
 	#ifndef DISTANT_HORIZONS
 	bool ifsky = false;
@@ -257,9 +267,8 @@ void main() {
 	cameraToPoint = normalize(cameraToPoint);
 	color.rgb = applyFog(color.rgb, myDistance, cameraPosition, cameraToPoint, sunDirectionEyePlayerPos, moonDirectionEyePlayerPos, mix(6.*FOG_INTENSITY/1000., 6.*RAIN_FOG_INTENSITY/1000., rainStrength), 0.01, ifsky);
 	
-	if (depth < depthT) {
-	//if (1<2) {
-			if(depthT != 1.0) {
+	if (depth < depthT) {	
+		if(depthT != 1.0) {
 			ifsky = false;
 			vec3 NDCPosT = vec3(texCoord.xy, depthT) * 2.0 - 1.0;
 	  		vec3 viewPosT = projectAndDivide(gbufferProjectionInverse, NDCPosT);
@@ -269,20 +278,20 @@ void main() {
 			vec3 cameraToPointT = worldPosT - worldPos;
 			cameraToPointT = normalize(cameraToPointT);
 			color.rgb = mix(applyFog(color.rgb, myDistanceT, worldPos, cameraToPointT, sunDirectionEyePlayerPos, moonDirectionEyePlayerPos, mix((6.*FOG_INTENSITY/1000.), (6.*RAIN_FOG_INTENSITY/1000.), rainStrength), 0.01, ifsky), color.rgb, transparency);
-			} else {
-				#ifdef DISTANT_HORIZONS
+		} else {
+			#ifdef DISTANT_HORIZONS
 				float dhDepth = texture(dhDepthTex0, texCoord).r;
 				if (dhDepth == 1.0) {
 					ifsky = false;
-					vec3 NDCPosT = vec3(texCoord.xy, depthT) * 2.0 - 1.0;
+					vec3 NDCPosT  = vec3(texCoord.xy, depthT) * 2.0 - 1.0;
 	  				vec3 viewPosT = projectAndDivide(dhProjectionInverse, NDCPosT);
 					vec3 eyePlayerPosT = (gbufferModelViewInverse*vec4(viewPosT, 1.0)).xyz;
 					vec3 worldPosT = eyePlayerPosT + eyeCameraPosition; 
 					vec3 cameraToPointT = worldPosT - worldPos;
 					float myDistanceT = length(viewPosT) - length(viewPos);
 					cameraToPointT = normalize(cameraToPointT);
-					color.rgb = mix(applyFog(color.rgb, myDistanceT, worldPos, cameraToPointT, sunDirectionEyePlayerPos, moonDirectionEyePlayerPos, mix((6.*FOG_INTENSITY/1000.), (6.*RAIN_FOG_INTENSITY/1000.), rainStrength), 0.01, ifsky), color.rgb, transparency);
-				}
+					mul = vec3(0.0);
+					color.rgb = mix(applyFog(color.rgb, myDistanceT, worldPos, cameraToPointT, sunDirectionEyePlayerPos, moonDirectionEyePlayerPos, mix((6.*FOG_INTENSITY/1000.), (6.*RAIN_FOG_INTENSITY/1000.), rainStrength), 0.01, ifsky), color.rgb, transparency);				}
 				else{
 					ifsky = false;
 					vec3 dhNDCPos = vec3(texCoord.xy, dhDepth) * 2.0 - 1.0;
@@ -292,14 +301,14 @@ void main() {
 					vec3 dhworldPos = dheyePlayerPos + eyeCameraPosition; 
 					vec3 cameraToPoint = dhworldPos - worldPos;
 					cameraToPoint = normalize(cameraToPoint);
+					mul = vec3(0.0);
 					color.rgb = mix(applyFog(color.rgb, myDistanceD, dhworldPos, cameraToPoint, sunDirectionEyePlayerPos, moonDirectionEyePlayerPos, mix((6.*FOG_INTENSITY/1000.), (6.*RAIN_FOG_INTENSITY/1000.), rainStrength), 0.01, ifsky), color.rgb, transparency);
-
 				}
-				#endif
-			}
+			#endif
+		}
 	}
 	
-  }
+}
   
     
 	#ifndef DISTANT_HORIZONS
@@ -308,8 +317,11 @@ void main() {
 		vec3 NDCPos = vec3(texCoord.xy, depth) * 2.0 - 1.0;
   		vec3 viewPos = projectAndDivide(gbufferProjectionInverse, NDCPos);
 		myFogColor = calcSkyColor(viewPos, myFogColor, sunAngle, 0.0);
-			float sunAmount = dot(normalize(viewPos), normalize(sunPosition));
-
+		float sunAmount = dot(normalize(viewPos), normalize(sunPosition));
+		mul = vec3(0.0);
+		if (depthT >= 1.0 - 1e-6) {
+			mul = rayColor;
+		}
 	
 	
 	}
@@ -427,6 +439,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 		
 		vec3 cloudColor = mix(vec3(increaseSaturation(sunColor, 1.2)*0.7 + pow(sunDot, 4.0)*increaseSaturation(sunColor, 1.2)*0.7 + 0.025) + vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), cloudShadow);
 		color = mix(color, (cloudColor + 0.05 - bottomboost*0.05)*(1.0 - 0.5*rainStrength)*mix(transparencyEdit.rgb, vec3(1.0), transparencyEdit.a), clamp((cloudOpacity)*distanceFade - transparencyEdit.a, 0.0, 1.0));
+		mul = mul* (1.0 - cloudOpacity*distanceFade);
 	}
 	
 
@@ -442,7 +455,9 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 	#endif
 	float bloom = max(brightness - bloomThreshold, 0.0);
 	color = baseColor * pow(clamp(bloom, 0.0, 1.0), 5.0) * BLOOM_STRENGTH/2.;
-	/*DRAWBUFFERS:01 */
+	
+	/*DRAWBUFFERS:014 */
 	gl_FragData[0] = vec4(baseColor, 1.0);
 	gl_FragData[1] = vec4(color, 1.0);
+	gl_FragData[2] = vec4(mul, 1.0);
 }
