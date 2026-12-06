@@ -51,7 +51,9 @@ vec3 increaseSaturation(vec3 rgb, float adjustment) {
 
 void main() {
 	vec3 color = texture2DLod(colortex0, texCoord, 0.0).rgb;
-	color = color + tonemapMe3(texture2D(colortex2, texCoord).rgb);
+	#ifdef GODRAYS
+        color = color + tonemapMe3(texture2D(colortex2, texCoord).rgb);
+    #endif
 	#if TONEMAP == 0
 		color = tonemapMe3(color);
 	#endif

@@ -11,6 +11,7 @@ screen.SKYLIGHTCOLOR = Skylight Color
 screen.BLOCKLIGHTCOLOR = Blocklight Color
 screen.SKYMULTIPLIERS = Sky Color Multipliers
 screen.CLOUDS = Clouds
+screen.PERFORMANCE = Performance
 
 option.INFO = Blocky v0.6
 value.INFO.0 = by dvimidh
@@ -69,6 +70,9 @@ option.AMB_AO_STRENGTH.comment = The dark shadows in corners
 option.SUN_AO_STRENGTH = Ambient Occlusion Strength in Sunlight
 option.SUN_AO_STRENGTH.comment = The dark shadows in corners that are in direct sunlight
 
+option.SUN_ROTATION = Sun Tilt
+option.SUN_ROTATION.comment = Sun Tilt in degrees
+
 option.MINIMUMLIGHT = Minimum Light Multiplier
 option.MINIMUMLIGHT.comment = How dark the lighting is when there is no light
 
@@ -114,6 +118,11 @@ option.BLOOM_SPREAD.comment = Adjusts how far the bloom spreads
 option.BLOOM = Bloom
 option.BLOOM.comment = The halo around bright things
 
+option.GODRAYS = Godrays
+option.GODRAYS.comment = The light shafts coming from the sun and moon. Slight performance impact
+option.GODRAYS_SAMPLES = Godray Samples
+option.GODRAYS_SAMPLES.comment = The number of samples the godrays take, the higher the number the nicer the effect looks. Slight performance impact. 
+
 option.EXPOSURE = Exposure
 option.EXPOSURE.comment = How easy it is to get to white.  Lower values handle brighter things better
 
@@ -129,6 +138,7 @@ option.SKY_INTENSITY = Sky Intensity
 option.SKY_INTENSITY.comment = The brightness of the sky
 
 option.SHADER_CLOUDS = Shader Clouds
+option.SHADER_CLOUDS.comment = Enables shader clouds. Slight perfomance impact, but looks great
 option.SHADER_CLOUDS.commment = Enables Shader Clouds - Analytically Traced so it should run pretty good
 option.CLOUDS_SCALE = Cloud Scale 
 option.CLOUDS_SCALE.comment = Horizontal scale of the clouds
@@ -139,11 +149,11 @@ option.CLOUDS_HEIGHT.commment = Cloud height in blocks
 option.CLOUDS_SPEED = Cloud Speed
 option.CLOUDS_SPEED.comment = Cloud Speed Multiplier
 option.CLOUDS_DISTANCE = Cloud Render Distance
-option.CLOUDS_DISTANCE.comment = Maximum Cloud Render Distance 
+option.CLOUDS_DISTANCE.comment = Maximum Cloud Render Distance. Slight performance impact
 option.CLOUDS_LIGHT = Cloud Light Trace
-option.CLOUDS_LIGHT.comment = Enables a secondary cloud trace to add cloud self shadowing. Enable for slightly more realistic cloud lighting (medium perf impact)
+option.CLOUDS_LIGHT.comment = Enables a secondary cloud trace to add cloud self shadowing. Enable for slightly more realistic cloud lighting. Slight Perf Impact
 option.CLOUDS_SHADOW=Cloud Shadows
-CLOUDS_SHADOW_STRENGTH=Cloud Shadow Strength
+option.CLOUDS_SHADOW_STRENGTH=Cloud Shadow Strength
 
 
 

@@ -16,7 +16,6 @@ uniform float rainStrength;
 uniform float far;
 in vec4 starData; //rgb = star color, a = flag for weather or not this pixel is a star.
 in vec3 viewpos;
-const float sunPathRotation = 0.0;
 
 #include "/programs/include/fogColorCalc.glsl"
 vec3 myFogColor = fogColorCalc(sunAngle, rainStrength);

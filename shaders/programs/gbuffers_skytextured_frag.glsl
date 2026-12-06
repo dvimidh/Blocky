@@ -44,6 +44,7 @@ void main() {
     if (sunAmount > 0.0) {
         albedo *= (2.0 - sunAmount) * vec3(1.7, 0.5, 0.1);
         albedo *= 20.0;
+        albedo *= mix(vec3(15.0, 0.0001, 0.0005), vec3(1.00), pow(clamp(upDot, 0.0, 1.0), 0.1));
         #if TONEMAP == 0
             albedo *= 0.1;
         #endif

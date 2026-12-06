@@ -9,7 +9,7 @@ uniform vec3 moonPosition;
 uniform mat4 gbufferProjection;
 
 float density = 0.9;
-float steps = 16.0;
+int steps = GODRAYS_SAMPLES;
 float decay = 0.8;
 vec2 getLightUV(vec3 lightPosition, out bool inFront) {
     vec4 lightClip = gbufferProjection * vec4(normalize(lightPosition), 0.0);
@@ -33,21 +33,25 @@ vec3 radialBlur(vec2 uv, vec2 lightUV) {
     float lightmult = 1.0;
     vec3 color = vec3(0.0);
     float weightSum = 0.0;
-
-    for (int i = 0; i < int(steps); i++) {
+    float stepDecay = pow(decay, 16.0 / float(steps));
+    for (int i = 0; i < steps; i++) {
         sampleUV -= uvStep;
         if (sampleUV.x >= 0.0 && sampleUV.x <= 1.0 &&
             sampleUV.y >= 0.0 && sampleUV.y <= 1.0) {
             color += texture2D(colortex4, sampleUV).rgb * lightmult;
         }
         weightSum += lightmult;
-        lightmult *= decay;
+        lightmult *= stepDecay;
     }
 
     return color / max(weightSum, 1e-5);
 }
 
 void main() {
+
+    #ifndef GODRAYS
+        discard;
+    #endif
     bool sunInFront;
     bool moonInFront;
     vec2 sunUV = getLightUV(sunPosition, sunInFront);

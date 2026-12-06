@@ -185,10 +185,13 @@ void main() {
 	if(transparency < 0.01) {
 		transparencyFull = vec4(1.0);
 	}
-	vec3 sunRayCol = vec3(1.0, 0.60, 0.45)*2.0;
+	float upDot = dot(normalize(viewSpacePosition), normalize(gbufferModelView[1].xyz));
+	vec3 sunRiseRayCol = vec3(1.5, 0.10, 0.05)*2.0;
+	vec3 sunDayRayCol = vec3(1.0, 0.60, 0.45)*2.0;
+	vec3 sunRayCol = mix(sunRiseRayCol, sunDayRayCol, pow(clamp(upDot, 0.0, 1.0), 0.5));
 	vec3 moonRayCol = vec3(0.55, 0.68, 1.0)*0.5;
-	vec3 sunRainCol = vec3(0.62, 0.67, 0.75);
-	vec3 moonRainCol = vec3(0.50, 0.56, 0.68)*0.5;
+	vec3 sunRainCol = vec3(0.62, 0.67, 0.75)*0.5;
+	vec3 moonRainCol = vec3(0.50, 0.56, 0.68)*0.25;
 	float sunRayWeight = pow(max(dot(normalize(viewSpacePosition), normalize(sunPosition)), 0.0), 40.0);
 	float moonRayWeight = pow(max(dot(normalize(viewSpacePosition), normalize(moonPosition)), 0.0), 40.0);
 	vec3 rayColor = mix(sunRayCol, sunRainCol, rainStrength) * sunRayWeight
