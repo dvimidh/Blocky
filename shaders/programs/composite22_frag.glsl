@@ -27,7 +27,7 @@ float interleavedGradientNoise(vec2 p) {
 }
 
 vec3 radialBlur(vec2 uv, vec2 lightUV) {
-    vec2 uvStep = (uv - lightUV) * density / steps;
+    vec2 uvStep = (uv - lightUV) * density / float(steps);
     float jitter = interleavedGradientNoise(gl_FragCoord.xy);
     vec2 sampleUV = uv + uvStep * (1.0 - jitter*0.5);
     float lightmult = 1.0;

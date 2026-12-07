@@ -458,7 +458,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
 	#endif
 	float bloom = max(brightness - bloomThreshold, 0.0);
 	color = baseColor * pow(clamp(bloom, 0.0, 1.0), 5.0) * BLOOM_STRENGTH/2.;
-	
+	mul = mul*clamp(1.0 + upDot*10.0, 0.0, 1.0);
 	/*DRAWBUFFERS:014 */
 	gl_FragData[0] = vec4(baseColor, 1.0);
 	gl_FragData[1] = vec4(color, 1.0);

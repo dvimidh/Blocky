@@ -27,6 +27,8 @@ void main() {
     //vec3 blurred = texture2DLod(colortex1, texCoord, 2.0).rgb;
     vec3 bloom = max(blurred, 0.0);
     finalColor = color+bloom;
+    #else
+    finalColor = color;
     #endif
     //finalColor = blurred;
     /*DRAWBUFFERS:0 */
