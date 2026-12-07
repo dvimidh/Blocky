@@ -113,7 +113,7 @@ option.BLOOM_STRENGTH=Bloom Strength
 option.BLOOM_STRENGTH.comment = Adjusts the intensity bloom
 
 option.BLOOM_SPREAD = Bloom Radius
-option.BLOOM_SPREAD.comment = Adjusts how far the bloom spreads
+option.BLOOM_SPREAD.comment = Adjusts how far the bloom spreads. Slight performance impact (Higher radius --> more samples).  IF ON INTEGRATED GRAPHICS TURN THIS OFF/DOWN
 
 option.BLOOM = Bloom
 option.BLOOM.comment = The halo around bright things
@@ -121,7 +121,7 @@ option.BLOOM.comment = The halo around bright things
 option.GODRAYS = Godrays
 option.GODRAYS.comment = The light shafts coming from the sun and moon. Slight performance impact
 option.GODRAYS_SAMPLES = Godray Samples
-option.GODRAYS_SAMPLES.comment = The number of samples the godrays take, the higher the number the nicer the effect looks. Slight performance impact. 
+option.GODRAYS_SAMPLES.comment = The number of samples the godrays take, the higher the number the nicer the effect looks. Slight performance impact. IF INTEGRATED GRAPHICS TURN OFF OR DOWN 
 
 option.EXPOSURE = Exposure
 option.EXPOSURE.comment = How easy it is to get to white.  Lower values handle brighter things better
@@ -141,7 +141,7 @@ option.SHADER_CLOUDS = Shader Clouds
 option.SHADER_CLOUDS.comment = Enables shader clouds. Slight perfomance impact, but looks great
 option.SHADER_CLOUDS.commment = Enables Shader Clouds - Analytically Traced so it should run pretty good
 option.CLOUDS_SCALE = Cloud Scale 
-option.CLOUDS_SCALE.comment = Horizontal scale of the clouds
+option.CLOUDS_SCALE.comment = Horizontal scale of the clouds. Very slight performance impact at smaller scales.  If on integrated graphics consider turning the scale up.
 option.CLOUDS_WIDTH = Cloud Thickness
 option.CLOUDS_WIDTH.comment = Vertical thickness of the cloud in blocks. Vanilla Clouds are 4 blocks thick
 option.CLOUDS_HEIGHT = Cloud Height
