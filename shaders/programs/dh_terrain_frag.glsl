@@ -204,7 +204,7 @@ void main() {
     }
      vec3 brdfv = brdf(shadowLightDirection, viewDirection, roughness, normalWorldSpace, outputColorData.rgb, metallic, reflectance);
    vec3 ambientLightDirection = vec3(0.0, 1.0, 0.0);
-    vec3 ambientLight = (blockLight/2*(AMBIENT_INTENSITY)*blockcolor + 0.2*skyLight*SKYLIGHT_INTENSITY)*clamp(dot(ambientLightDirection, normalWorldSpace), 0.6, 1.0);
+    vec3 ambientLight = (blockLight*3.0*(AMBIENT_INTENSITY)*blockcolor + 0.2*skyLight*SKYLIGHT_INTENSITY)*clamp(dot(ambientLightDirection, normalWorldSpace), 0.6, 1.0);
     float shadowMultiplier = 1.0;
     
     #ifdef CLOUDS_SHADOW
