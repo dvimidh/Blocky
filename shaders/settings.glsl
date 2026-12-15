@@ -13,7 +13,15 @@ const int colortex6Format = RGBA16F;
 const int colortex7Format = RGBA16F; 
 const int colortex8Format = RGBA16F; 
 const int colortex9Format = RGBA16F; 
+const int colortex16Format = RGBA16F;
+const int colortex17Format = RGBA16F;
+const int colortex18Format = RGBA16F;
+const int colortex19Format = RGBA16F;
 */
+
+
+
+
 
 #define INFO 0 //[0]
 

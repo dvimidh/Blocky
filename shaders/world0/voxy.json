@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "uniforms": [
+    "vxRenderDistance",
+    "vxViewProj",
+    "vxViewProjInv",
+    "vxViewProjPrev",
+    "vxModelView",
+    "vxModelViewInv",
+    "vxModelViewPrev",
+    "vxProj",
+    "vxProjInv",
+    "vxProjPrev",
+    "cameraPosition",
+    "sunAngle",
+    "rainStrength",
+    "shadowLightPosition",
+    "worldTime",
+    "frameTimeCounter",
+    "viewWidth",
+    "viewHeight"
+  ],
+  "samplers": {
+    "colortex8": "sampler2D",
+    "lightmaptex": "sampler2D",
+    "normals": "sampler2D",
+    "specular": "sampler2D"
+  },
+  "opaqueDrawBuffers": [16, 18],
+  "translucentDrawBuffers": [17, 19],
+  "blending": {
+    "-1": "off",
+    "0": "SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE ONE_MINUS_SRC_ALPHA",
+    "1": "off"
+  },
+  "excludeLodsFromVanillaDepth": true
+}

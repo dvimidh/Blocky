@@ -1,1 +1,1 @@
-#include "/programs/include/lit_frag.glsl"
+#include "/programs/include/lit_frag_hand.glsl"
