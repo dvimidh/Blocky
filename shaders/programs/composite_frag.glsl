@@ -16,10 +16,12 @@ uniform vec3 skyColor;
 uniform vec3 sunPosition;
 uniform vec3 moonPosition;
 uniform sampler2D colortex9;
+#ifdef VOXY
 uniform sampler2D colortex16;
 uniform sampler2D colortex17;
 uniform sampler2D colortex18;
 uniform sampler2D colortex19;
+#endif
 uniform sampler2D colortex0;
 uniform sampler2D colortex6;
 uniform sampler2D colortex5;
@@ -357,7 +359,7 @@ color.rgb = mix(color.rgb, mix(fogColor, mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5)
     #endif
 	#endif
 	#endif
-	
+#ifdef VOXY
 vec4 voxyOpaqueColor = texture2D(colortex16, texCoord);
 vec4 voxyViewDepth = texture2D(colortex18, texCoord);
 float viewRayZ = abs(viewRayDirection.z);
@@ -459,6 +461,7 @@ vec3 voxyWorldPos = voxyEyePos + eyeCameraPosition;
 			+ TransparentVoxyFog * (1.0 - vanillaCompositeAlpha);
 	}
 	color = mix(color, voxyTranslucentLayer, voxyTranslucentAlpha);
+#endif
 	vec3 viewPosnt = viewSpacePosition;
 	vec3 viewPos2 = viewSpacePositionT;
 
@@ -487,6 +490,7 @@ vec3 voxyWorldPos = voxyEyePos + eyeCameraPosition;
 			hasSceneDepth = true;
 		}
 		#endif
+		#ifdef VOXY
 		if (voxyViewDepth.a > 0.0) {
 			vec3 voxyViewPos = viewRayDirection * voxyDistance;
 			vec3 voxyEyePlayerPos = (gbufferModelViewInverse * vec4(voxyViewPos, 1.0)).xyz;
@@ -497,7 +501,9 @@ vec3 voxyWorldPos = voxyEyePos + eyeCameraPosition;
 				cloudMaxDist = voxyCloudDistance;
 			}
 			hasSceneDepth = true;
+		
 		}
+		#endif
 		if (!hasSceneDepth) {
 			cloudMaxDist = max(cloudMaxDist, far + 1000000.0);
 		}
@@ -550,9 +556,13 @@ vec3 voxyWorldPos = voxyEyePos + eyeCameraPosition;
 	color = baseColor * pow(clamp(bloom, 0.0, 1.0), 5.0) * BLOOM_STRENGTH/2.;
 	
 	mul = mul*clamp(upDot*3.0 + 0.3, 0.0, 1.0);
+	#ifdef VOXY
 	mul *= 1.0 - voxyOpaqueColor.a * voxyOpaqueVisibility;
-	/*DRAWBUFFERS:014 */
-	gl_FragData[0] = vec4(baseColor, 1.0);
-	gl_FragData[1] = vec4(color, 1.0);
-	gl_FragData[2] = vec4(mul, 1.0);
+	#endif
+
+		/*DRAWBUFFERS:014 */
+		gl_FragData[0] = vec4(baseColor, 1.0);
+		gl_FragData[1] = vec4(color, 1.0);
+		gl_FragData[2] = vec4(mul, 1.0);
+
 }
