@@ -96,10 +96,10 @@ void main() {
 
     
     vec3 emmissive = vec3(0.0);
-    if (abs(EntityID-10010) < 0.5) {    
+    if (abs(EntityID-10010.0) < 0.5) {    
     
     //albedo.rgb *= 0.2*(7 - (mix(max(albedo.r, max(albedo.g, albedo.b))*1.5, (albedo.r + albedo.g + albedo.b)/2.0, 0.5)));
-    emmissive = min(albedo, 0.5)/5;
+    emmissive = min(albedo, 0.5)/5.0;
     }
 
 

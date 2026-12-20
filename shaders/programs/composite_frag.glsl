@@ -42,7 +42,7 @@ uniform int worldTime;
 uniform vec3 shadowLightPosition;
 float depth = texture2D(depthtex0, texCoord).r;
 float depthT = texture2D(depthtex1, texCoord).r;
-vec3 caveFogColor = vec3(0.1, 0.1, 0.3);
+vec3 caveFogColor = vec3(0.05, 0.05, 0.15);
 vec3 projectAndDivide(mat4 projectionMatrix, vec3 position){
 	vec4 homPos = projectionMatrix * vec4(position, 1.0);
 	return homPos.xyz / homPos.w;
@@ -144,7 +144,7 @@ vec3 applyFog( in vec3  col,  // color of pixel
 	float upDot = dot(viewRayDirection, normalize(gbufferModelView[1].xyz));
 	fogTint = mix(fogTint,SunRiseColor, max(clamp(pow((sunAmount+0.6)*1.0,1.5)/3.6, 0.0, 1.0) - clamp(abs(0.1*upDot)+upDot/5., 0.0, 1.0),0.0)*(1.-rainStrength));
 
-	fogTint = mix(fogTint, caveFogColor, clamp(3.0 - ro.y/25.0, 0.0, 1.0));
+	fogTint = mix(fogTint, caveFogColor, clamp(2.0 - ro.y/25.0, 0.0, 1.0));
 	if (isEyeInWater == 1) {
 		fogAmount = t * 0.02;
 		fogTint = mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5);
@@ -536,7 +536,7 @@ vec3 voxyWorldPos = voxyEyePos + eyeCameraPosition;
 		vec3 edgeBoost = edge * sunDot * 1.2 * sunColor;
 		cloudShadow = smoothstep(0.01, 0.9, max(cloudShadow/(1.0+.6*pow(sunDot, 8.0)) - (edgeBoost.r + edgeBoost.g + edgeBoost.b)/2.0, 0.0));
 		
-		vec3 cloudColor = mix(vec3(increaseSaturation(sunColor, 1.2)*0.7 + pow(sunDot, 4.0)*increaseSaturation(sunColor, 1.2)*0.7 + 0.025) + vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), cloudShadow);
+		vec3 cloudColor = mix(vec3(increaseSaturation(sunColor, 1.2)*1.0 + pow(sunDot, 4.0)*increaseSaturation(sunColor, 1.2)*1.0 + 0.025) + vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), vec3(increaseSaturation(upSky, 0.3) + vec3(0.05, 0.05, 0.1)), cloudShadow);
 		color = mix(color, (cloudColor + 0.05 - bottomboost*0.05)*(1.0 - 0.5*rainStrength)*mix(transparencyEdit.rgb, vec3(1.0), transparencyEdit.a), clamp((cloudOpacity)*distanceFade - transparencyEdit.a, 0.0, 1.0));
 		mul = mul* (1.0 - cloudOpacity*distanceFade);
 	}
