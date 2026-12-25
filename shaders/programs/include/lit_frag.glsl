@@ -56,7 +56,7 @@ layout(location = 1) out vec4 outColor1;
 
 void main() {
     
-    vec4 outputColorData = texture(gtexture,texCoord);
+    vec4 outputColorData = texture2D(gtexture,texCoord);
     
     
     vec3 albedo = pow(outputColorData.rgb,vec3(2.2)) * pow(foliageColor,vec3(2.2));

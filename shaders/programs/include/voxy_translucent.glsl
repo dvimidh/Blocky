@@ -191,14 +191,14 @@ void voxy_emitFragment(VoxyFragmentParameters parameters) {
             floatvec3 cloud = traceClouds(
                 worldPosition,
                 lightDirection,
-                2000.0 * CLOUDS_DISTANCE,
+                CLOUDS_DISTANCE,
                 frameTimeCounter,
                 0.3 / (0.05 * CLOUDS_WIDTH),
                 CLOUDS_HEIGHT,
                 CLOUDS_WIDTH,
                 CLOUDS_SCALE,
                 colortex8,
-                2000.0 * CLOUDS_DISTANCE
+                CLOUDS_DISTANCE
             );
             shadowMultiplier *= 1.0 - cloud.scalar * CLOUDS_SHADOW_STRENGTH;
         }
@@ -250,7 +250,7 @@ void voxy_emitFragment(VoxyFragmentParameters parameters) {
 
         outputColor = waterAlbedo * ambientLight
             + SHADOW_INTENSITY * directSkyLightValue * shadowMultiplier * sunColor * waterBrdf;
-        outputColor += waterAlbedo * (0.005 * MINIMUMLIGHT);
+        outputColor += waterAlbedo * (0.01 * MINIMUMLIGHT);
 #if WATER_STYLE == 1
         outputColor = clamp(outputColor, vec3(0.0), vec3(1.9));
 #endif

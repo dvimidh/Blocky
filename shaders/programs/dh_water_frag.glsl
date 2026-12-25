@@ -219,7 +219,7 @@ void main() {
 
 
 
-    outputColor = outputColor*ambientLight + SHADOW_INTENSITY*skylightval*shadowMultiplier*sunColor*brdfv;
+    outputColor = outputColor*(ambientLight + 0.01*MINIMUMLIGHT) + SHADOW_INTENSITY*skylightval*shadowMultiplier*sunColor*brdfv;
 
 
     vec2 texCoord = gl_FragCoord.xy / vec2(viewWidth, viewHeight);

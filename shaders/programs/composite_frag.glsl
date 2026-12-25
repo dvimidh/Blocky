@@ -4,6 +4,7 @@
 
 varying vec2 texCoord;
 
+
 uniform float frameTimeCounter;
 uniform float sunAngle;
 uniform float far;
@@ -16,6 +17,7 @@ uniform vec3 skyColor;
 uniform vec3 sunPosition;
 uniform vec3 moonPosition;
 uniform sampler2D colortex9;
+
 #ifdef VOXY
 uniform sampler2D colortex16;
 uniform sampler2D colortex17;
@@ -36,13 +38,17 @@ uniform mat4 gbufferModelViewInverse;
 uniform mat4 gbufferModelView;
 uniform float rainStrength;
 uniform float playerMood;
-uniform float constantMood;
+uniform ivec2 eyeBrightnessSmooth;
 uniform int isEyeInWater;
 uniform int worldTime;
 uniform vec3 shadowLightPosition;
+
 float depth = texture2D(depthtex0, texCoord).r;
 float depthT = texture2D(depthtex1, texCoord).r;
-vec3 caveFogColor = vec3(0.05, 0.05, 0.15);
+vec3 caveFogColor = vec3(0.2, 0.225, 0.25);
+float caveFogFactor() {
+	return 1.0 - smoothstep(32.0, 160.0, float(eyeBrightnessSmooth.y));
+}
 vec3 projectAndDivide(mat4 projectionMatrix, vec3 position){
 	vec4 homPos = projectionMatrix * vec4(position, 1.0);
 	return homPos.xyz / homPos.w;
@@ -57,6 +63,8 @@ vec3 moonDirection = normalize(moonPosition);
 vec3 sunDirectionEyePlayerPos = (vec4(sunDirection, 1.0) * gbufferModelViewInverse).xyz;
 vec3 moonDirectionEyePlayerPos = (vec4(moonDirection, 1.0) * gbufferModelViewInverse).xyz;
 vec3 sunDirectionWorldPos = sunDirectionEyePlayerPos + cameraPosition;
+
+
 
 float mixAmount = 1.;
 #include "/programs/include/fogColorCalc.glsl"
@@ -115,7 +123,7 @@ vec3 applyFog( in vec3  col,  // color of pixel
 			(s * heightDelta)
 		);
 	}
-	fogAmount = t * 0.01 * mix(FOG_INTENSITY, RAIN_FOG_INTENSITY, rainStrength) * fogProfile;
+	fogAmount = t * 0.01 * mix(FOG_INTENSITY, RAIN_FOG_INTENSITY, rainStrength) * fogProfile * clamp(1.5 - caveFogFactor(), 0.0, 1.0);
 	//if(sky) 
 	
 	
@@ -144,7 +152,7 @@ vec3 applyFog( in vec3  col,  // color of pixel
 	float upDot = dot(viewRayDirection, normalize(gbufferModelView[1].xyz));
 	fogTint = mix(fogTint,SunRiseColor, max(clamp(pow((sunAmount+0.6)*1.0,1.5)/3.6, 0.0, 1.0) - clamp(abs(0.1*upDot)+upDot/5., 0.0, 1.0),0.0)*(1.-rainStrength));
 
-	fogTint = mix(fogTint, caveFogColor, clamp(2.0 - ro.y/25.0, 0.0, 1.0));
+	fogTint = mix(fogTint, caveFogColor, caveFogFactor());
 	if (isEyeInWater == 1) {
 		fogAmount = t * 0.02;
 		fogTint = mix(fogColor, vec3(0.0, 0.3, 0.5), 0.5);
@@ -216,7 +224,8 @@ void main() {
 	}
 	#endif
 
-	bool ifsky = false;
+	bool skyPixel = depth >= 1.0 - 1e-6;
+	bool ifsky = skyPixel;
 	vec3 viewPos = viewSpacePosition;
 	float myDistance = length(viewPos);
 	vec3 eyePlayerPos = (gbufferModelViewInverse*vec4(viewPos, 1.0)).xyz;
@@ -227,9 +236,9 @@ void main() {
 
 	myFogColor = fogColorCalc(sunAngle, rainStrength);
 
-  if(depth == 1.0 || !calctransparency) {
+  if(skyPixel || !calctransparency) {
     #ifdef DISTANT_HORIZONS
-	if (dhDepth == 1.0) {
+	if (dhDepth >= 1.0 - 1e-6) {
 		ifsky = true;
 		mul = vec3(0.0);
 		if (depthT >= 1.0 - 1e-6) {
@@ -259,7 +268,7 @@ void main() {
 	color.rgb = applyFog(color.rgb, myDistance, cameraPosition, cameraToPoint, sunDirectionEyePlayerPos, moonDirectionEyePlayerPos, mix(6.*FOG_INTENSITY/1000., 6.*RAIN_FOG_INTENSITY/1000., rainStrength), 0.01, ifsky);
 	
 	if (depth < depthT) {	
-		if(depthT != 1.0) {
+		if(depthT < 1.0 - 1e-6) {
 			ifsky = false;
 			vec3 viewPosT = viewSpacePositionT;
 			float myDistanceT = length(viewPosT) - myDistance;
@@ -271,7 +280,7 @@ void main() {
 		} else {
 			#ifdef DISTANT_HORIZONS
 				float dhDepth = texture(dhDepthTex0, texCoord).r;
-				if (dhDepth == 1.0) {
+				if (dhDepth >= 1.0 - 1e-6) {
 					ifsky = false;
 					vec3 NDCPosT  = vec3(texCoord.xy, depthT) * 2.0 - 1.0;
 	  				vec3 viewPosT = projectAndDivide(dhProjectionInverse, NDCPosT);
@@ -302,7 +311,7 @@ void main() {
   
     
 #ifndef DISTANT_HORIZONS
-	if (depth == 1.0) {
+	if (skyPixel) {
 		myFogColor = fogColorCalc(sunAngle, rainStrength);
 		myFogColor = calcSkyColor(viewRayDirection, myFogColor, sunAngle, 0.0);
 		float sunAmount = dot(viewRayDirection, normalize(sunPosition));
@@ -315,7 +324,7 @@ void main() {
 	}
 #ifndef VOXY
 #ifdef CHUNK_FADE
-if(depth != 1.0 && (colorCloud.r + colorCloud.g + colorCloud.b) == 0.0) {
+if(!skyPixel && (colorCloud.r + colorCloud.g + colorCloud.b) == 0.0) {
 	
 	vec3 viewPos = viewSpacePosition;
 	float myDistance = length(viewPos);
@@ -333,9 +342,8 @@ float fogFactor = clamp(exp(-1.5 * (2.0 - (myDistance / far)*2.)), 0.0, 1.0);
 
 myFogColor = fogColorCalc(sunAngle, rainStrength);
 
-myFogColor = mix(myFogColor, caveFogColor, clamp(3.0 - cameraPosition.y/25.0, 0.0, 1.0));
-
 myFogColor = calcSkyColor(viewPos, myFogColor, sunAngle, 0.0);
+myFogColor = mix(myFogColor, caveFogColor, caveFogFactor());
 if (isEyeInWater == 0) {
 color.rgb = mix(color.rgb, myFogColor, fogFactor);
 if (depth < depthT-0.01) {
@@ -470,7 +478,7 @@ vec3 voxyWorldPos = voxyEyePos + eyeCameraPosition;
 	float thick = CLOUDS_WIDTH;
 	float scale = CLOUDS_SCALE;	
 	if (cloud) {
-		vec3 lightDirectionWorld = normalize((gbufferModelViewInverse* vec4(shadowLightPosition, 1.0)).xyz);
+		vec3 lightDirectionWorld = normalize((gbufferModelViewInverse * vec4(shadowLightPosition, 0.0)).xyz);
 		vec3 cloudRayEndWorld = worldPos;
 		float cloudMaxDist = length(cloudRayEndWorld - cameraPosition);
 		bool hasSceneDepth = depthT < 1.0;

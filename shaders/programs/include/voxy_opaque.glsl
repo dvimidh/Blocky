@@ -126,20 +126,20 @@ void voxy_emitFragment(VoxyFragmentParameters parameters) {
         floatvec3 cloud = traceClouds(
             worldPosition,
             shadowLightDirection,
-            2000.0 * CLOUDS_DISTANCE,
+            CLOUDS_DISTANCE,
             frameTimeCounter,
             0.3 / (0.05 * CLOUDS_WIDTH),
             CLOUDS_HEIGHT,
             CLOUDS_WIDTH,
             CLOUDS_SCALE,
             colortex8,
-            2000.0 * CLOUDS_DISTANCE
+            CLOUDS_DISTANCE
         );
         shadowMultiplier *= 1.0 - cloud.scalar * CLOUDS_SHADOW_STRENGTH;
     }
     #endif
 
-    vec3 outputColor = albedo * (ambientLight + 0.01)
+    vec3 outputColor = albedo * (ambientLight + 0.01*MINIMUMLIGHT)
         + SHADOW_INTENSITY * skyLightValue * sunColor * brdf * shadowMultiplier;
     if (parameters.customId == 10005u) {
         outputColor += vec3(2.0) * albedo * 1.8 + 5.5 * albedo.b;

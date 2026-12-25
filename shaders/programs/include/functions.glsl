@@ -236,7 +236,7 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
     #ifdef CLOUDS_SHADOW
     vec3 lightDirectionWorld = shadowLightDirection;
     if ((shadowMultiplier.r + shadowMultiplier.g + shadowMultiplier.b) > 0.05) {
-        floatvec3 cloud = traceClouds(fragWorldSpace, lightDirectionWorld, 2000.*CLOUDS_DISTANCE, frameTimeCounter, 0.3/(0.05*CLOUDS_WIDTH), CLOUDS_HEIGHT, CLOUDS_WIDTH, CLOUDS_SCALE, colortex8, 2000.*CLOUDS_DISTANCE);
+        floatvec3 cloud = traceClouds(fragWorldSpace, lightDirectionWorld, CLOUDS_DISTANCE, frameTimeCounter, 0.3/(0.05*CLOUDS_WIDTH), CLOUDS_HEIGHT, CLOUDS_WIDTH, CLOUDS_SCALE, colortex8, CLOUDS_DISTANCE);
         shadowMultiplier = shadowMultiplier*(1.0 - cloud.scalar*CLOUDS_SHADOW_STRENGTH);
     }
     #endif
@@ -293,10 +293,11 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
         brdfv = brdf(shadowLightDirection, viewDirection, roughness, normalWorldSpace, albedo, metallic, reflectance);
     }
     vec3 blockcolor = vec3(BLOCKCOLR, BLOCKCOLG, BLOCKCOLB);
-   
+    vec3 darkcolor = vec3(DARKCOLR, DARKCOLG, DARKCOLB);
     #if TONEMAP == 0
 		blockcolor = blockcolor*0.6;
 	#endif
+    blockcolor = mix(blockcolor, darkcolor, clamp(0.8 - blockLight, 0.0, 1.0));
     ambientLight = (blockLight*3.0*(AMBIENT_INTENSITY)*blockcolor + 0.2*skyLight*SKYLIGHT_INTENSITY)*clamp(dot(ambientLightDirection, normalWorldSpace), 0.8, 1.0);
     vec3 outputColor =vec3(0);
     #if WATER_STYLE == 1
@@ -317,15 +318,15 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
      }
      //transparency += clamp(min((brdfv.r + brdfv.g + brdfv.b)/2, 0.3) + (max((brdfv.r + brdfv.g + brdfv.b)/2-0.4, 0.0))*(shadowMultiplier.r + shadowMultiplier.g + shadowMultiplier.b)/3, 0.0, 1.0);
 
-     outputColor = (albedo * (ambientLight+0.005*MINIMUMLIGHT)*pow(ao, 3.5*AMB_AO_STRENGTH) + (SHADOW_INTENSITY)*shadowMultiplier*sunColor*brdfv*pow(ao, 2.0*SUN_AO_STRENGTH));
+     outputColor = (albedo * (ambientLight+0.01*MINIMUMLIGHT*darkcolor)*pow(ao, 3.5*AMB_AO_STRENGTH) + (SHADOW_INTENSITY)*shadowMultiplier*sunColor*brdfv*pow(ao, 2.0*SUN_AO_STRENGTH));
     } else{
         brdfv = clamp(brdfv, vec3(0.0), vec3(3.5 - rainStrength*1.8));
-        outputColor = (albedo * (ambientLight+0.005*MINIMUMLIGHT)*pow(ao, 3.5*AMB_AO_STRENGTH) + (SHADOW_INTENSITY)*shadowMultiplier*sunColor*brdfv*pow(ao, 2.0*SUN_AO_STRENGTH));
+        outputColor = (albedo * (ambientLight+0.01*MINIMUMLIGHT*darkcolor)*pow(ao, 3.5*AMB_AO_STRENGTH) + (SHADOW_INTENSITY)*shadowMultiplier*sunColor*brdfv*pow(ao, 2.0*SUN_AO_STRENGTH));
     }
     #endif 
     #if WATER_STYLE != 1
     
-    outputColor = (albedo * (ambientLight+0.005*MINIMUMLIGHT)*pow(ao, 3.5*AMB_AO_STRENGTH) + (SHADOW_INTENSITY)*shadowMultiplier*sunColor*brdfv*pow(ao, 2.0*SUN_AO_STRENGTH));
+    outputColor = (albedo * (ambientLight+0.01*MINIMUMLIGHT*darkcolor)*pow(ao, 3.5*AMB_AO_STRENGTH) + (SHADOW_INTENSITY)*shadowMultiplier*sunColor*brdfv*pow(ao, 2.0*SUN_AO_STRENGTH));
     
     #endif
     //return vec4(outputColor*pow(ao, 2.0), transparency);

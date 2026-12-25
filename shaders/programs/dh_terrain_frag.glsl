@@ -214,7 +214,7 @@ void main() {
         shadowMultiplier = shadowMultiplier*(1.0 - cloud.scalar*CLOUDS_SHADOW_STRENGTH);
     }
     #endif
-    vec3 outputColor = outputColorData.rgb*(ambientLight+0.01) + SHADOW_INTENSITY*skylightval*sunColor*brdfv*shadowMultiplier;
+    vec3 outputColor = outputColorData.rgb*(ambientLight+0.01*MINIMUMLIGHT) + SHADOW_INTENSITY*skylightval*sunColor*brdfv*shadowMultiplier;
     float transparency = outputColorData.a;
     if(outputColorData.a < 0.1) {
         discard;
