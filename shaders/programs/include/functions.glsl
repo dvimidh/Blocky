@@ -297,7 +297,8 @@ vec4 lightingCalculations(vec3 albedo, vec3 sunColor, float EntityID, float sunA
     #if TONEMAP == 0
 		blockcolor = blockcolor*0.6;
 	#endif
-    blockcolor = mix(blockcolor, darkcolor, clamp(0.8 - blockLight, 0.0, 1.0));
+    float blockLightLevel = dot(blockLight, vec3(0.299, 0.587, 0.114));
+    blockcolor = mix(darkcolor, blockcolor, smoothstep(0.0, 0.8, blockLightLevel));
     ambientLight = (blockLight*3.0*(AMBIENT_INTENSITY)*blockcolor + 0.2*skyLight*SKYLIGHT_INTENSITY)*clamp(dot(ambientLightDirection, normalWorldSpace), 0.8, 1.0);
     vec3 outputColor =vec3(0);
     #if WATER_STYLE == 1
