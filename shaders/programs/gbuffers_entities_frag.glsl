@@ -57,7 +57,7 @@ layout(location = 0) out vec4 outColor0;
 void main() {
 
     vec4 outputColorData = texture2D(gtexture,texCoord);
-    vec3 albedo = mix(pow(outputColorData.rgb,vec3(2.2)) * pow(foliageColor,vec3(2.2)), entityColor.rgb, entityColor.a);
+    vec3 albedo = mix(pow(outputColorData.rgb,vec3(2.2)) * pow(foliageColor,vec3(2.2)), entityColor.rgb*10.0 + 0.4, entityColor.a);
     float transparency = outputColorData.a;
     if (abs(float(entityId)-10100.0) < 0.5) {
         albedo = albedo.rgb*2.0;

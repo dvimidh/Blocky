@@ -227,11 +227,5 @@ void main() {
     discard;
     }
 
-    
-
-
-    
-
-
     outColor0 =vec4(pow(outputColor,vec3(1/2.2)), transparency);
 }

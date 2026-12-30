@@ -13,7 +13,7 @@ screen.SKYMULTIPLIERS = Sky Color Multipliers
 screen.CLOUDS = Clouds
 screen.PERFORMANCE = Performance
 
-option.INFO = Blocky v0.6
+option.INFO = Blocky v0.7.2
 value.INFO.0 = by dvimidh
 option.INFO.comment = https://dvimidh.com 
 option.SHADOW_DISTANCE=Shadow Distance

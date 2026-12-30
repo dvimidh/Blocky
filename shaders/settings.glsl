@@ -2,6 +2,7 @@
 Blocky Shaders v0.6 by dvimidh 
 https://dvimidh.com 
 */ 
+
 /* 
 const int colortex0Format = RGBA16F;
 const int colortex1Format = RGBA16F;
@@ -12,7 +13,13 @@ const int colortex5Format = RGBA16F;
 const int colortex6Format = RGBA16F; 
 const int colortex7Format = RGBA16F; 
 const int colortex8Format = RGBA16F; 
-const int colortex9Format = RGBA16F; 
+const int colortex9Format = RGBA16F;
+const int colortex10Format = RGBA16F;
+const int colortex11Format = RGBA16F;
+const int colortex12Format = RGBA16F;
+const int colortex13Format = RGBA16F;
+const int colortex14Format = RGBA16F;
+const int colortex15Format = RGBA16F;
 const int colortex16Format = RGBA16F;
 const int colortex17Format = RGBA16F;
 const int colortex18Format = RGBA16F;
@@ -27,7 +34,7 @@ const int colortex19Format = RGBA16F;
 
 //Lighting//
   #define SHADOW
-  #define SHADOW_DISTANCE 128.0 //[32.0 64.0 96.0 128.0 192.0 256.0 384.0 512.0 768.0 1024.0]
+  #define SHADOW_DISTANCE 64.0 //[32.0 64.0 96.0 128.0 192.0 256.0 384.0 512.0 768.0 1024.0]
   #ifdef SHADOW
     const float shadowDistance = SHADOW_DISTANCE;
   #else
@@ -39,29 +46,27 @@ const int colortex19Format = RGBA16F;
   #define AMBIENT_INTENSITY 1.0 // [0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.3 1.4 1.5 1.6 1.7 1.9 2.0 2.4 2.8 3.0 3.5 4.0 5.0 6.0 7.0 8.0 9.0 10.0]
   #define BLOCKLIGHTSPREAD 2.0 //[0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.3 1.4 1.5 1.6 1.7 1.9 2.0 2.4 2.8 3.0 3.5 4.0 5.0 6.0 7.0 8.0 9.0 10.0]
   #define MINIMUMLIGHT 0.6 //[0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.3 1.4 1.5 1.6 1.7 1.9 2.0 2.4 2.8 3.0 3.5 4.0 5.0 6.0 7.0 8.0 9.0 10.0]
-  const int shadowMapResolution = 2048; // [512 1024 2048 3072 4096 6144 8192 16384]
+  const int shadowMapResolution = 1024; // [512 1024 2048 3072 4096 6144 8192 16384]
   
 
   const bool shadowHardwareFiltering = true;
   const float shadowDistanceRenderMul = 1.0;
   const float entityShadowDistanceMul = 0.3; //[0.0 0.025 0.05 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
-  #define VOXEL_X int(VOXEL_AREA/8.)
-  #define VOXEL_YZ int(VOXEL_AREA/4.)
   
-  #define FXAA_SUBPIXEL 0.75 //[0.00 0.25 0.50 0.75 1.00]
+  #define FXAA_SUBPIXEL 0.25 //[0.00 0.25 0.50 0.75 1.00]
   //#define SHADOW_FILTERING
   #define PIXEL_LOCKED_SHADOWS
   #define PIXEL_LOCKED_SHADOWS_RES 16.0 //[1.0 2.0 4.0 8.0 16.0 32.0 64.0 128.0 256.0 512.0 1024.0 2048.0 4096.0]
   #define DISTORTION_STRENGTH 1.0 //[0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.2 1.35 1.4]
 
   #define SUN_AO_STRENGTH 0.5 //[0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4]
-  #define AMB_AO_STRENGTH 1.0 //[0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4]
+  #define AMB_AO_STRENGTH 0.7 //[0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4]
 
 //Color//
   //Ambient Light Colors
-  #define AMBRISECOLR 1.05 // [0.00 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.45 0.50 0.55 0.60 0.65 0.70 0.75 0.80 0.85 0.90 0.95 1.00 1.05 1.10 1.15 1.20 1.25 1.30 1.35 1.40 1.45 1.50 1.55 1.60 1.65 1.70 1.75 1.80 1.85 1.90 1.95 2.00]
-  #define AMBRISECOLG 0.70 // [0.00 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.45 0.50 0.55 0.60 0.65 0.70 0.75 0.80 0.85 0.90 0.95 1.00 1.05 1.10 1.15 1.20 1.25 1.30 1.35 1.40 1.45 1.50 1.55 1.60 1.65 1.70 1.75 1.80 1.85 1.90 1.95 2.00]
-  #define AMBRISECOLB 0.75 // [0.00 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.45 0.50 0.55 0.60 0.65 0.70 0.75 0.80 0.85 0.90 0.95 1.00 1.05 1.10 1.15 1.20 1.25 1.30 1.35 1.40 1.45 1.50 1.55 1.60 1.65 1.70 1.75 1.80 1.85 1.90 1.95 2.00]
+  #define AMBRISECOLR 0.15 // [0.00 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.45 0.50 0.55 0.60 0.65 0.70 0.75 0.80 0.85 0.90 0.95 1.00 1.05 1.10 1.15 1.20 1.25 1.30 1.35 1.40 1.45 1.50 1.55 1.60 1.65 1.70 1.75 1.80 1.85 1.90 1.95 2.00]
+  #define AMBRISECOLG 0.20 // [0.00 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.45 0.50 0.55 0.60 0.65 0.70 0.75 0.80 0.85 0.90 0.95 1.00 1.05 1.10 1.15 1.20 1.25 1.30 1.35 1.40 1.45 1.50 1.55 1.60 1.65 1.70 1.75 1.80 1.85 1.90 1.95 2.00]
+  #define AMBRISECOLB 0.30 // [0.00 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.45 0.50 0.55 0.60 0.65 0.70 0.75 0.80 0.85 0.90 0.95 1.00 1.05 1.10 1.15 1.20 1.25 1.30 1.35 1.40 1.45 1.50 1.55 1.60 1.65 1.70 1.75 1.80 1.85 1.90 1.95 2.00]
 
   #define AMBDAYCOLR 0.65 // [0.00 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.45 0.50 0.55 0.60 0.65 0.70 0.75 0.80 0.85 0.90 0.95 1.00 1.05 1.10 1.15 1.20 1.25 1.30 1.35 1.40 1.45 1.50 1.55 1.60 1.65 1.70 1.75 1.80 1.85 1.90 1.95 2.00]
   #define AMBDAYCOLG 0.65 // [0.00 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.45 0.50 0.55 0.60 0.65 0.70 0.75 0.80 0.85 0.90 0.95 1.00 1.05 1.10 1.15 1.20 1.25 1.30 1.35 1.40 1.45 1.50 1.55 1.60 1.65 1.70 1.75 1.80 1.85 1.90 1.95 2.00]

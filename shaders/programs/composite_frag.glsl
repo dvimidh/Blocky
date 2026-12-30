@@ -17,7 +17,7 @@ uniform vec3 skyColor;
 uniform vec3 sunPosition;
 uniform vec3 moonPosition;
 uniform sampler2D colortex9;
-
+uniform sampler2D colortex15;
 #ifdef VOXY
 uniform sampler2D colortex16;
 uniform sampler2D colortex17;
@@ -85,12 +85,7 @@ vec3 tonemapMe3(vec3 color) {
 }
 
 float sunAmount = max(dot(viewRayDirection, normalize(sunPosition)), 0.0);
-vec3 color = texture2DLod(colortex0, texCoord, 0.0).rgb;
-vec4 colorCloud = texture2DLod(colortex6, texCoord, 0.0);
-vec3 colorParticles = texture2DLod(colortex5, texCoord, 0.0).rgb;
-float Particlestransparency = texture2DLod(colortex5, texCoord, 0.0).a;
-vec4 transparencyFull = texture2D(colortex7, texCoord, 0.0);
-float transparency = transparencyFull.a;
+
 
 vec3 myFogColor = vec3(0);
 
@@ -197,6 +192,12 @@ bool cloudLightTrace = false;
 
 
 void main() {
+	vec3 color = texture2DLod(colortex0, texCoord, 0.0).rgb + texture2DLod(colortex15, texCoord, 0.0).rgb;
+	vec4 colorCloud = texture2DLod(colortex6, texCoord, 0.0);
+	vec3 colorParticles = texture2DLod(colortex5, texCoord, 0.0).rgb;
+	float Particlestransparency = texture2DLod(colortex5, texCoord, 0.0).a;
+	vec4 transparencyFull = texture2D(colortex7, texCoord, 0.0);
+	float transparency = transparencyFull.a;
 	if(transparency < 0.01) {
 		transparencyFull = vec4(1.0);
 	}
@@ -570,6 +571,8 @@ vec3 voxyWorldPos = voxyEyePos + eyeCameraPosition;
 
 		/*DRAWBUFFERS:014 */
 		gl_FragData[0] = vec4(baseColor, 1.0);
+
+		//gl_FragData[0] = vec4(texture2D(colortex15, texCoord).rgb,1.0);
 		gl_FragData[1] = vec4(color, 1.0);
 		gl_FragData[2] = vec4(mul, 1.0);
 

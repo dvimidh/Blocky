@@ -12,7 +12,7 @@ float edgeThreshold = 0.063;
 float edgeThresholdMin = 0.0156;
 #endif */
 
-float edgeThreshold = 0.063;
+float edgeThreshold = 0.025;
 float edgeThresholdMin = 0.0156;
 
 
